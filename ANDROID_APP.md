@@ -1,9 +1,16 @@
 # SankalpEV Driver — Android Application Guide
 
+## Direct APK Download
+- **Android APK (`5.85 MB`):** [Download SankalpEV-Driver.apk](https://github.com/Abhishek-K-Pandey05/Palloti-Hackathon/raw/main/downloads/SankalpEV-Driver.apk)
+- **Local copy:** `downloads/SankalpEV-Driver.apk` (built from `client/android/app/build/outputs/apk/debug/app-debug.apk`)
+- **Package ID:** `com.sankalpev.driver` (`minSdk 24` / Android 7.0+, `targetSdk 36`)
+
+> **Important API note:** This debug APK bundles the frontend built with the default `/api` base path. To connect it to a live backend API when running standalone on a phone, set `VITE_API_URL` in `client/.env` (e.g. `https://your-backend.onrender.com/api` or `http://<YOUR_PC_LAN_IP>:5000/api`), run `npm run android:sync` in `client/`, and rebuild `.\gradlew.bat assembleDebug` in `client/android/`.
+
 The **SankalpEV Driver** experience is packaged for Android in **two ready-to-use ways**:
 
-1. **Instant Install (PWA)** — Works immediately on any Android phone via Chrome, no Android Studio required.
-2. **Native Android Project (Capacitor)** — Complete Gradle/Android Studio project at `client/android/` (`com.sankalpev.driver`) ready to build a `.apk` or Play Store `.aab`.
+1. **Direct APK / Native Android Project (Capacitor)** — Pre-built debug APK above, plus the complete Gradle/Android Studio project at `client/android/` (`com.sankalpev.driver`).
+2. **Instant Install (PWA)** — Works immediately on any Android phone via Chrome, no APK sideloading required.
 
 ---
 
@@ -29,8 +36,8 @@ The **SankalpEV Driver** experience is packaged for Android in **two ready-to-us
 
 ---
 
-## Option 2: Build a Native APK in Android Studio
-> *Requires **JDK 17+** and **Android Studio / Android SDK** (not pre-installed on this build machine, so the APK cannot be compiled here directly).*
+## Option 2: Rebuild the Native APK
+> *Built using **Temurin JDK 21** and **Android SDK Platform 36** (`android` CLI). You can rebuild via CLI or Android Studio.*
 
 1. Point the frontend to your live backend API URL before syncing:
    ```bash
