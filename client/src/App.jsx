@@ -1,0 +1,99 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterCompanyPage from './pages/RegisterCompanyPage';
+
+import AdminLayout from './layouts/AdminLayout';
+import AdminOverview from './pages/admin/AdminOverview';
+import AllotVehiclePage from './pages/admin/AllotVehiclePage';
+import DeliveryManagementPage from './pages/admin/DeliveryManagementPage';
+import TrackLocationPage from './pages/admin/TrackLocationPage';
+import BatteryHealthPage from './pages/admin/BatteryHealthPage';
+import ChargingStationsPage from './pages/admin/ChargingStationsPage';
+import RouteOptimizationPage from './pages/admin/RouteOptimizationPage';
+import FleetManagementPage from './pages/admin/FleetManagementPage';
+import AnalyticsReportsPage from './pages/admin/AnalyticsReportsPage';
+import NotificationsPage from './pages/admin/NotificationsPage';
+import SettingsPage from './pages/admin/SettingsPage';
+
+import DriverLayout from './layouts/DriverLayout';
+import DriverDashboard from './pages/driver/DriverDashboard';
+import DriverDeliveryMap from './pages/driver/DriverDeliveryMap';
+import DriverChargingMap from './pages/driver/DriverChargingMap';
+import DriverBatteryPage from './pages/driver/DriverBatteryPage';
+import DriverAlertsPage from './pages/driver/DriverAlertsPage';
+import DriverProfilePage from './pages/driver/DriverProfilePage';
+
+function ProtectedRoute({ allowedRole, children }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+        Loading session...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to={allowedRole === 'driver' ? '/login?role=driver' : '/login'} replace />;
+  }
+  if (allowedRole && user.role !== allowedRole) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/driver'} replace />;
+  }
+  return children;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterCompanyPage />} />
+
+      {/* Logistics Admin Routes */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRole="admin">
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<AdminOverview />} />
+        <Route path="allot-vehicle" element={<AllotVehiclePage />} />
+        <Route path="deliveries" element={<DeliveryManagementPage />} />
+        <Route path="track-location" element={<TrackLocationPage />} />
+        <Route path="battery-health" element={<BatteryHealthPage />} />
+        <Route path="charging-stations" element={<ChargingStationsPage />} />
+        <Route path="route-optimization" element={<RouteOptimizationPage />} />
+        <Route path="fleet" element={<FleetManagementPage />} />
+        <Route path="analytics" element={<AnalyticsReportsPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+      </Route>
+
+      {/* Delivery Partner Mobile Routes */}
+      <Route
+        path="/driver"
+        element={
+          <ProtectedRoute allowedRole="driver">
+            <DriverLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<DriverDashboard />} />
+        <Route path="map" element={<DriverDeliveryMap />} />
+        <Route path="charging" element={<DriverChargingMap />} />
+        <Route path="battery" element={<DriverBatteryPage />} />
+        <Route path="alerts" element={<DriverAlertsPage />} />
+        <Route path="profile" element={<DriverProfilePage />} />
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
