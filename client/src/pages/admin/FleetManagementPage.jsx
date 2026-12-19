@@ -2,20 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, X, CheckCircle2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { BatteryBar, StatusBadge } from '../../components/UI';
+import VehicleSpecsCard from '../../components/VehicleSpecsCard';
+import { MANUFACTURERS, getModelsByManufacturer, getCatalogVehicle } from '../../data/evCatalog';
+
+const EMPTY_FORM = {
+  plateNumber: '',
+  manufacturer: '',
+  model: '',
+  driverName: '',
+  purchaseYear: String(new Date().getFullYear()),
+  batteryOriginal: true,
+  batteryPurchaseDate: '',
+  batteryCapacityKwh: '',
+};
 
 export default function FleetManagementPage() {
   const [vehicles, setVehicles] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [form, setForm] = useState({
-    plateNumber: '',
-    model: 'Tata Ace EV',
-    driverName: '',
-    purchaseYear: String(new Date().getFullYear()),
-    batteryOriginal: true,
-    batteryPurchaseDate: '',
-    batteryCapacityKwh: '42',
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+
+  const selectedSpec = getCatalogVehicle(form.manufacturer, form.model);
 
   const load = () => {
     apiRequest('/vehicles').then((res) => setVehicles(res.vehicles || []));
@@ -25,27 +32,31 @@ export default function FleetManagementPage() {
 
   const handleAdd = async (e) => {
     e.preventDefault();
+    const spec = getCatalogVehicle(form.manufacturer, form.model);
     const res = await apiRequest('/vehicles', {
       method: 'POST',
       body: JSON.stringify({
         ...form,
         purchaseYear: Number(form.purchaseYear),
-        batteryCapacityKwh: Number(form.batteryCapacityKwh || 42),
+        vehicleClass: spec?.vehicleClass || '',
+        logisticsUse: spec?.logisticsUse || '',
+        claimedRangeKm: spec?.claimedRangeKm ?? null,
+        payloadKg: spec?.payloadKg ?? null,
+        gvwKg: spec?.gvwKg ?? null,
+        maxSpeedKmph: spec?.maxSpeedKmph ?? null,
+        motorPowerKw: spec?.motorPowerKw ?? null,
+        chargingTimeHours: spec?.chargingTimeHours ?? null,
+        specSource: spec?.source || '',
+        batteryCapacityKwh: form.batteryOriginal
+          ? spec?.batteryCapacityKwh ?? Number(form.batteryCapacityKwh || 42)
+          : Number(form.batteryCapacityKwh || 42),
       }),
     });
     setModalOpen(false);
     setFeedback(
       `Added ${res.vehicle.plateNumber}. Driver login created: ${res.generatedDriver.driverId} / ${res.generatedDriver.tempPassword}`
     );
-    setForm({
-      plateNumber: '',
-      model: 'Tata Ace EV',
-      driverName: '',
-      purchaseYear: String(new Date().getFullYear()),
-      batteryOriginal: true,
-      batteryPurchaseDate: '',
-      batteryCapacityKwh: '42',
-    });
+    setForm(EMPTY_FORM);
     load();
   };
 
@@ -108,7 +119,12 @@ export default function FleetManagementPage() {
                 <tr key={v.id} className="hover:bg-slate-50/70">
                   <td className="px-5 py-3.5">
                     <p className="font-semibold text-navy-900">{v.plateNumber}</p>
-                    <p className="text-xs text-slate-500">{v.model}</p>
+                    <p className="text-xs text-slate-500">
+                      {v.manufacturer ? `${v.manufacturer} ` : ''}{v.model}
+                    </p>
+                    {v.vehicleClass && (
+                      <p className="text-[11px] text-slate-400">{v.vehicleClass}</p>
+                    )}
                   </td>
                   <td className="px-5 py-3.5">
                     <p className="font-medium text-slate-800">
@@ -185,14 +201,6 @@ export default function FleetManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Model</label>
-                  <input
-                    value={form.model}
-                    onChange={(e) => setForm({ ...form, model: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-                <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">Driver Name *</label>
                   <input
                     required
@@ -213,17 +221,43 @@ export default function FleetManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Battery Capacity (kWh)</label>
-                  <input
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Vehicle Manufacturer *</label>
+                  <select
                     required
-                    type="number"
-                    min="5"
-                    value={form.batteryCapacityKwh}
-                    onChange={(e) => setForm({ ...form, batteryCapacityKwh: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
+                    value={form.manufacturer}
+                    onChange={(e) => setForm({ ...form, manufacturer: e.target.value, model: '' })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+                  >
+                    <option value="">Select manufacturer...</option>
+                    {MANUFACTURERS.map((mfg) => (
+                      <option key={mfg} value={mfg}>
+                        {mfg}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Vehicle Model *</label>
+                  <select
+                    required
+                    disabled={!form.manufacturer}
+                    value={form.model}
+                    onChange={(e) => setForm({ ...form, model: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 text-sm"
+                  >
+                    <option value="">
+                      {form.manufacturer ? 'Select model...' : 'Select manufacturer first'}
+                    </option>
+                    {getModelsByManufacturer(form.manufacturer).map((m) => (
+                      <option key={m.vehicleId} value={m.model}>
+                        {m.model} ({m.vehicleClass})
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
+
+              {selectedSpec && <VehicleSpecsCard spec={selectedSpec} compact />}
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Original Battery?</label>

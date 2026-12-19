@@ -135,7 +135,10 @@ router.post('/register-company', async (req, res) => {
     const vehId = `veh-${Date.now()}-${i + 1}`;
     const driverId = `DRV-${baseDriverNum + i + 1}`;
     const isOriginal = raw.batteryOriginal !== false;
-    const capacity = isOriginal ? 42 : Number(raw.batteryCapacityKwh);
+    const capacity = Number(raw.batteryCapacityKwh) > 0 ? Number(raw.batteryCapacityKwh) : 42;
+    const claimedRange = Number(raw.claimedRangeKm) > 0 ? Number(raw.claimedRangeKm) : null;
+    const derivedEfficiency =
+      claimedRange && capacity ? Number((claimedRange / capacity).toFixed(2)) : 5.0;
     const ageYears = Math.max(0, new Date().getFullYear() - Number(raw.purchaseYear));
     const estimatedHealth = isOriginal
       ? Math.max(72, Math.min(99, 98 - ageYears * 4))
@@ -148,7 +151,17 @@ router.post('/register-company', async (req, res) => {
       id: vehId,
       companyId,
       plateNumber: raw.plateNumber.trim().toUpperCase(),
+      manufacturer: raw.manufacturer?.trim() || '',
       model: raw.model?.trim() || 'Electric Cargo Van',
+      vehicleClass: raw.vehicleClass?.trim() || '',
+      logisticsUse: raw.logisticsUse?.trim() || '',
+      claimedRangeKm: claimedRange,
+      payloadKg: raw.payloadKg ?? null,
+      gvwKg: raw.gvwKg ?? null,
+      maxSpeedKmph: raw.maxSpeedKmph ?? null,
+      motorPowerKw: raw.motorPowerKw ?? null,
+      chargingTimeHours: raw.chargingTimeHours ?? null,
+      specSource: raw.specSource?.trim() || '',
       driverId,
       driverName: raw.driverName.trim(),
       purchaseYear: Number(raw.purchaseYear),
@@ -159,7 +172,7 @@ router.post('/register-company', async (req, res) => {
       batteryCapacityKwh: capacity,
       batteryPercent: Math.max(60, 92 - i * 6),
       batteryHealth: estimatedHealth,
-      efficiencyKmPerKwh: 5.0,
+      efficiencyKmPerKwh: derivedEfficiency,
       cycleCount: isOriginal ? ageYears * 140 + 40 : 60,
       status: 'available',
       currentLocation: {

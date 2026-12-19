@@ -126,7 +126,17 @@ router.get('/vehicles', requireRole('admin'), (req, res) => {
 router.post('/vehicles', requireRole('admin'), async (req, res) => {
   const {
     plateNumber,
+    manufacturer,
     model,
+    vehicleClass,
+    logisticsUse,
+    claimedRangeKm,
+    payloadKg,
+    gvwKg,
+    maxSpeedKmph,
+    motorPowerKw,
+    chargingTimeHours,
+    specSource,
     driverName,
     purchaseYear,
     batteryOriginal = true,
@@ -143,13 +153,26 @@ router.post('/vehicles', requireRole('admin'), async (req, res) => {
   const driverId = `DRV-${driverNum}`;
   const vehId = `veh-${Date.now()}`;
   const isOrig = batteryOriginal !== false;
-  const capacity = isOrig ? Number(batteryCapacityKwh || 42) : Number(batteryCapacityKwh);
+  const capacity = Number(batteryCapacityKwh) > 0 ? Number(batteryCapacityKwh) : 42;
+  const claimedRange = Number(claimedRangeKm) > 0 ? Number(claimedRangeKm) : null;
+  const derivedEfficiency =
+    claimedRange && capacity ? Number((claimedRange / capacity).toFixed(2)) : 5.1;
 
   const vehicle = {
     id: vehId,
     companyId: req.user.companyId,
     plateNumber: plateNumber.trim().toUpperCase(),
+    manufacturer: manufacturer?.trim() || '',
     model: model?.trim() || 'Electric Cargo Van',
+    vehicleClass: vehicleClass?.trim() || '',
+    logisticsUse: logisticsUse?.trim() || '',
+    claimedRangeKm: claimedRange,
+    payloadKg: payloadKg ?? null,
+    gvwKg: gvwKg ?? null,
+    maxSpeedKmph: maxSpeedKmph ?? null,
+    motorPowerKw: motorPowerKw ?? null,
+    chargingTimeHours: chargingTimeHours ?? null,
+    specSource: specSource?.trim() || '',
     driverId,
     driverName: driverName.trim(),
     purchaseYear: Number(purchaseYear),
@@ -158,7 +181,7 @@ router.post('/vehicles', requireRole('admin'), async (req, res) => {
     batteryCapacityKwh: capacity,
     batteryPercent: 90,
     batteryHealth: isOrig ? 94 : 97,
-    efficiencyKmPerKwh: 5.1,
+    efficiencyKmPerKwh: derivedEfficiency,
     cycleCount: isOrig ? 120 : 25,
     status: 'available',
     currentLocation: { ...HUB_LOCATION },

@@ -14,6 +14,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import VehicleSpecsCard from '../components/VehicleSpecsCard';
+import { MANUFACTURERS, getModelsByManufacturer, getCatalogVehicle } from '../data/evCatalog';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -23,6 +25,8 @@ const createEmptyVehicle = () => ({
   plateNumber: '',
   driverName: '',
   purchaseYear: String(new Date().getFullYear()),
+  manufacturer: '',
+  model: '',
   batteryOriginal: true,
   batteryPurchaseDate: '',
   batteryCapacityKwh: '',
@@ -113,6 +117,8 @@ export default function RegisterCompanyPage() {
       if (!yr || yr < 2010 || yr > new Date().getFullYear() + 1) {
         errs[`v_${idx}_year`] = 'Enter a valid purchase year.';
       }
+      if (!v.manufacturer) errs[`v_${idx}_manufacturer`] = 'Select a vehicle manufacturer.';
+      if (!v.model) errs[`v_${idx}_model`] = 'Select a vehicle model.';
       if (!v.batteryOriginal) {
         if (!v.batteryPurchaseDate) {
           errs[`v_${idx}_batDate`] = 'Battery purchase date is required.';
@@ -184,11 +190,25 @@ export default function RegisterCompanyPage() {
       const payload = {
         ...companyInfo,
         password: adminPassword.trim() || undefined,
-        vehicles: vehicles.map((v) => ({
-          ...v,
-          purchaseYear: Number(v.purchaseYear),
-          batteryCapacityKwh: v.batteryOriginal ? 42 : Number(v.batteryCapacityKwh),
-        })),
+        vehicles: vehicles.map((v) => {
+          const spec = getCatalogVehicle(v.manufacturer, v.model);
+          return {
+            ...v,
+            purchaseYear: Number(v.purchaseYear),
+            vehicleClass: spec?.vehicleClass || '',
+            logisticsUse: spec?.logisticsUse || '',
+            claimedRangeKm: spec?.claimedRangeKm ?? null,
+            payloadKg: spec?.payloadKg ?? null,
+            gvwKg: spec?.gvwKg ?? null,
+            maxSpeedKmph: spec?.maxSpeedKmph ?? null,
+            motorPowerKw: spec?.motorPowerKw ?? null,
+            chargingTimeHours: spec?.chargingTimeHours ?? null,
+            specSource: spec?.source || '',
+            batteryCapacityKwh: v.batteryOriginal
+              ? spec?.batteryCapacityKwh ?? 42
+              : Number(v.batteryCapacityKwh),
+          };
+        }),
       };
 
       const data = await apiRequest('/auth/register-company', {
@@ -262,6 +282,8 @@ export default function RegisterCompanyPage() {
       v.plateNumber.trim() &&
       v.driverName.trim() &&
       v.purchaseYear &&
+      v.manufacturer &&
+      v.model &&
       (v.batteryOriginal || (v.batteryPurchaseDate && Number(v.batteryCapacityKwh) > 0))
   ).length;
 
@@ -587,10 +609,79 @@ export default function RegisterCompanyPage() {
                     )}
                   </div>
 
-                  {/* 4. Is the Battery Original? */}
+                  {/* 4. Vehicle Manufacturer */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      4. Vehicle Manufacturer (Company) <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={v.manufacturer || ''}
+                      onChange={(e) => {
+                        const nextMfg = e.target.value;
+                        setVehicles((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, manufacturer: nextMfg, model: '' } : item
+                          )
+                        );
+                      }}
+                      className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 ${
+                        errors[`v_${idx}_manufacturer`]
+                          ? 'border-red-400'
+                          : 'border-slate-300 focus:border-electric-500'
+                      }`}
+                    >
+                      <option value="">Select manufacturer...</option>
+                      {MANUFACTURERS.map((mfg) => (
+                        <option key={mfg} value={mfg}>
+                          {mfg}
+                        </option>
+                      ))}
+                    </select>
+                    {errors[`v_${idx}_manufacturer`] && (
+                      <p className="mt-1 text-xs text-red-600">{errors[`v_${idx}_manufacturer`]}</p>
+                    )}
+                  </div>
+
+                  {/* 5. Vehicle Model */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      5. Vehicle Model <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={v.model || ''}
+                      disabled={!v.manufacturer}
+                      onChange={(e) => updateVehicle(idx, 'model', e.target.value)}
+                      className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-electric-500/30 ${
+                        errors[`v_${idx}_model`]
+                          ? 'border-red-400'
+                          : 'border-slate-300 focus:border-electric-500'
+                      }`}
+                    >
+                      <option value="">
+                        {v.manufacturer ? 'Select model...' : 'Select manufacturer first'}
+                      </option>
+                      {getModelsByManufacturer(v.manufacturer).map((m) => (
+                        <option key={m.vehicleId} value={m.model}>
+                          {m.model} ({m.vehicleClass})
+                        </option>
+                      ))}
+                    </select>
+                    {errors[`v_${idx}_model`] && (
+                      <p className="mt-1 text-xs text-red-600">{errors[`v_${idx}_model`]}</p>
+                    )}
+                  </div>
+
+                  {/* Auto-populated Vehicle Details */}
+                  {v.manufacturer && v.model && (
+                    <div className="sm:col-span-2">
+                      <VehicleSpecsCard spec={getCatalogVehicle(v.manufacturer, v.model)} />
+                    </div>
+                  )}
+
+                  {/* 6. Is the Battery Original? */}
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-2">
-                      4. Is the Battery Original? <span className="text-red-500">*</span>
+                      6. Is the Battery Original? <span className="text-red-500">*</span>
                     </label>
                     <div className="flex items-center gap-3">
                       <button
@@ -755,35 +846,49 @@ export default function RegisterCompanyPage() {
                     <tr>
                       <th className="px-4 py-3">#</th>
                       <th className="px-4 py-3">Plate Number</th>
+                      <th className="px-4 py-3">Manufacturer &amp; Model</th>
                       <th className="px-4 py-3">Driver</th>
                       <th className="px-4 py-3">Year</th>
                       <th className="px-4 py-3">Battery</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {vehicles.map((v, i) => (
-                      <tr key={i} className="bg-white">
-                        <td className="px-4 py-3 text-slate-500">{i + 1}</td>
-                        <td className="px-4 py-3 font-semibold text-navy-900 uppercase">
-                          {v.plateNumber}
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {v.driverName}
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">{v.purchaseYear}</td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {v.batteryOriginal ? (
-                            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                              Original
-                            </span>
-                          ) : (
-                            <span className="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                              Replaced · {v.batteryCapacityKwh} kW ({v.batteryPurchaseDate})
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {vehicles.map((v, i) => {
+                      const spec = getCatalogVehicle(v.manufacturer, v.model);
+                      return (
+                        <tr key={i} className="bg-white">
+                          <td className="px-4 py-3 text-slate-500">{i + 1}</td>
+                          <td className="px-4 py-3 font-semibold text-navy-900 uppercase">
+                            {v.plateNumber}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-navy-900">
+                              {v.manufacturer} {v.model}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {spec?.vehicleClass || '—'}
+                              {spec?.claimedRangeKm ? ` · ${spec.claimedRangeKm} km` : ''}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {v.driverName}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">{v.purchaseYear}</td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {v.batteryOriginal ? (
+                              <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                Original
+                                {spec?.batteryCapacityKwh ? ` · ${spec.batteryCapacityKwh} kWh` : ''}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                Replaced · {v.batteryCapacityKwh} kW ({v.batteryPurchaseDate})
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
