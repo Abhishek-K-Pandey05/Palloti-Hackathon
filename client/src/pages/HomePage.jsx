@@ -118,9 +118,18 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section — Clean Executive Split Layout */}
-      <section className="bg-[#F9FBFC] text-electric-500 border-b border-slate-200/80 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      {/* Hero Section — Clean Executive Split Layout with World Map Background */}
+      <section className="relative bg-white text-electric-500 border-b border-slate-200/80 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center opacity-85 pointer-events-none select-none"
+          style={{ backgroundImage: "url('/world-map-bg.jpg')" }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/25 to-white/45 pointer-events-none"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6">
             <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-display font-bold tracking-tight leading-[1.08] text-electric-500">
               Smart EV Fleet
