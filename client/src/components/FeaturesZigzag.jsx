@@ -129,14 +129,8 @@ export default function FeaturesZigzag() {
   return (
     <section
       ref={containerRef}
-      className="relative py-16 sm:py-20 pb-24 bg-white border-b border-slate-200/70 overflow-hidden"
+      className="relative py-16 sm:py-20 pb-20"
     >
-      {/* Full-bleed world map background covering entire Platform Capabilities section */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none select-none"
-        style={{ backgroundImage: "url('/world-map-bg.jpg')" }}
-      />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-semibold uppercase tracking-wider text-electric-500">

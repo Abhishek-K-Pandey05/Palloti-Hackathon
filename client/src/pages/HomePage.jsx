@@ -118,18 +118,21 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section — Clean Executive Split Layout with World Map Background */}
-      <section className="relative bg-white text-electric-500 border-b border-slate-200/80 overflow-hidden">
+      {/* Unified Seamless Background across Hero + Platform Capabilities + Download */}
+      <div className="relative bg-white">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center opacity-85 pointer-events-none select-none"
-          style={{ backgroundImage: "url('/world-map-bg.jpg')" }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/25 to-white/45 pointer-events-none"
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          className="absolute inset-0 pointer-events-none select-none"
+        >
+          <div
+            className="sticky top-0 h-screen w-full bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/world-map-bg.jpg')" }}
+          />
+        </div>
+
+        {/* Hero Section — Seamless transparent over shared world map */}
+        <section className="relative text-electric-500">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6">
             <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-display font-bold tracking-tight leading-[1.08] text-electric-500">
               Smart EV Fleet
@@ -179,13 +182,13 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
 
-      {/* Features Section — Animated Circular Zigzag */}
-      <FeaturesZigzag />
+        {/* Features Section — Seamless over the exact same shared world map */}
+        <FeaturesZigzag />
 
-      {/* Download Mobile Application Section */}
-      <section className="py-20 bg-slate-50 border-t border-slate-200/80">
+        {/* Download Mobile Application Section */}
+        <section className="relative py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-br from-electric-50/90 via-white to-sky-50/85 border border-slate-200 rounded-3xl p-8 sm:p-12 lg:p-14 text-navy-900 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-hidden shadow-sm">
             <div className="lg:col-span-7">
@@ -324,7 +327,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* Footer */}
       <footer className="mt-auto bg-white border-t border-slate-200">
