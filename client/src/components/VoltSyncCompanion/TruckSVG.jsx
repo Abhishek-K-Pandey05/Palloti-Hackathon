@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
  */
 const NAVY = '#0F213D';
 const SLATE_ACCENT = '#64748B';
-const BOLT_RED = '#EF4444';
+const BOLT_GREEN = '#10B981';
 const INK = '#1E293B';
 const EDGE = '#CBD5E1';
 const UNIFORM = '#1E3A5F';
@@ -64,6 +64,15 @@ export default function TruckSVG({ wheelRotate, simplified = false }) {
         <rect x="6" y="50" width="122" height="9" fill={NAVY} />
         <rect x="6" y="61" width="122" height="3.5" fill={SLATE_ACCENT} />
         <rect x="6" y="10" width="122" height="5" fill="#F1F5F9" />
+        {/* SankalpEV logo branding on cargo side */}
+        <image
+          href="/sankalpev-logo.png"
+          x="44"
+          y="16"
+          width="46"
+          height="33"
+          preserveAspectRatio="xMidYMid meet"
+        />
       </g>
 
       {/* cab */}
@@ -96,7 +105,7 @@ export default function TruckSVG({ wheelRotate, simplified = false }) {
       <rect x="134" y="56" width="40" height="24" rx="3" fill="none" stroke={EDGE} strokeWidth="1" />
       <rect x="166" y="62" width="5" height="2" rx="1" fill="#64748B" />
       <circle cx="150" cy="68" r="7" fill={NAVY} />
-      <polygon points="151,62 146.5,69 150,69 149,75 154.5,67 151,67" fill={BOLT_RED} />
+      <polygon points="151,62 146.5,69 150,69 149,75 154.5,67 151,67" fill={BOLT_GREEN} />
 
       {/* lights + bumpers */}
       <rect x="189" y="67" width="5" height="6" rx="2" fill="#E0F2FE" stroke="#38BDF8" strokeWidth="0.6" />
