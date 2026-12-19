@@ -6,20 +6,18 @@ import {
   MapPin,
   BatteryCharging,
   Zap,
-  BarChart3,
-  PackageCheck,
   BellRing,
 } from 'lucide-react';
 
-// Exact 4-row straight horizontal bars + true circular semicircular U-turns (right → left → right)
-// viewBox: 900 x 680, horizontal bars from x=140 to x=760, arc radius R=80, row spacing = 160
+// Exact 3-row straight horizontal bars + true circular semicircular U-turns (right → left)
+// viewBox: 900 x 500, horizontal bars from x=140 to x=760, arc radius R=80, row spacing = 160
 const VIEW_W = 900;
-const VIEW_H = 680;
+const VIEW_H = 500;
 const R = 80;
-const DRAW_DURATION = 3.2; // seconds for full progressive line reveal
+const DRAW_DURATION = 2.6; // seconds for full progressive line reveal
 
-// Total arc length: 4*620 + 3*(PI*80) = 2480 + 753.98 = 3233.98
-const TOTAL_LEN = 4 * 620 + 3 * Math.PI * R;
+// Total arc length: 3*620 + 2*(PI*80) = 1860 + 502.65 = 2362.65
+const TOTAL_LEN = 3 * 620 + 2 * Math.PI * R;
 const frac = (dist) => (dist / TOTAL_LEN) * DRAW_DURATION;
 
 const POINTS = [
@@ -83,34 +81,11 @@ const POINTS = [
   },
   {
     id: '06',
-    icon: BarChart3,
-    title: 'Fleet Energy Analytics',
+    icon: BellRing,
+    title: 'Automated Alerts and Notifications',
     x: 600,
     y: 400,
     delay: frac(2 * 620 + 2 * Math.PI * R + 460),
-    color: '#0284C7', // Sky
-    bgSoft: '#F0F9FF',
-    ring: 'rgba(2, 132, 199, 0.25)',
-  },
-  // Row 4 (right → left)
-  {
-    id: '07',
-    icon: PackageCheck,
-    title: 'Delivery Management',
-    x: 600,
-    y: 560,
-    delay: frac(3 * 620 + 3 * Math.PI * R + 160),
-    color: '#E11D48', // Rose
-    bgSoft: '#FFF1F2',
-    ring: 'rgba(225, 29, 72, 0.25)',
-  },
-  {
-    id: '08',
-    icon: BellRing,
-    title: 'Automated Alerts and Notifications',
-    x: 300,
-    y: 560,
-    delay: frac(3 * 620 + 3 * Math.PI * R + 460),
     color: '#9333EA', // Purple
     bgSoft: '#FAF5FF',
     ring: 'rgba(147, 51, 234, 0.25)',
@@ -124,8 +99,6 @@ const SERPENTINE_PATH = [
   'L 140 240',
   `A ${R} ${R} 0 0 0 140 400`,
   'L 760 400',
-  `A ${R} ${R} 0 0 1 760 560`,
-  'L 140 560',
 ].join(' ');
 
 export default function FeaturesZigzag() {
@@ -203,10 +176,10 @@ export default function FeaturesZigzag() {
               {!reduce && cycleStarted && (
                 <>
                   <circle r="9" fill="#10B981" opacity="0.22">
-                    <animateMotion dur="7.6s" repeatCount="indefinite" path={SERPENTINE_PATH} />
+                    <animateMotion dur="5.8s" repeatCount="indefinite" path={SERPENTINE_PATH} />
                   </circle>
                   <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8">
-                    <animateMotion dur="7.6s" repeatCount="indefinite" path={SERPENTINE_PATH} />
+                    <animateMotion dur="5.8s" repeatCount="indefinite" path={SERPENTINE_PATH} />
                   </circle>
                 </>
               )}
