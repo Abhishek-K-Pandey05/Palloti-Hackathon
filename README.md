@@ -44,7 +44,20 @@ A full-stack **EV Fleet Optimization and Management Platform** built for logisti
 - **Backend:** Node.js, Express.js, JWT, bcryptjs
 - **Database:** MongoDB (Mongoose schemas included — set `MONGO_URI` in `server/.env`) with automatic persistent JSON fallback (`server/data/store.json`) so the app runs out of the box with zero external dependencies.
 
-> **Telemetry Note:** Vehicle GPS coordinates, traffic multipliers, charging port counts, and energy logs are clearly labeled as **Simulated Telemetry** in the API responses and UI. The vehicle allocation scorer, route energy estimator, charging time curve, and battery health classifier are real deterministic algorithms implemented in `server/src/services/optimization.js`.
+## Charging Stations, Overpass API & Tariff Transparency
+
+Integrated via `client/src/evTariffApi.js` and shared `ChargingContext` (single fetch reused across Admin Charging Stations, Driver Energy/Charge page, and the Driver Home **Lowest Charging Price** card):
+
+| Information | Source |
+| --- | --- |
+| Station location & mapped details | OpenStreetMap (`overpass-api.de`) |
+| Occupancy | Session-stable simulated occupancy |
+| Tariff (`Off-Peak` / `Normal` / `Peak`) | Estimated demonstration pricing model (default base ₹15/kWh) |
+| Distance | Haversine formula using coordinates |
+| Route | Leaflet straight-line corridor / existing routing integration |
+| Real-time availability | Not verified live |
+
+> **Telemetry Note:** Vehicle GPS coordinates, traffic multipliers, charging occupancy, demonstration tariffs, and energy logs are clearly labeled as **Simulated** / **Estimated** in the UI and API responses. Never treat demonstration tariffs as live operator rates.
 
 ## Getting Started
 
