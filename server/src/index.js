@@ -28,7 +28,7 @@ app.use(express.json({ limit: '2mb' }));
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    service: 'EV Fleet Optimizer API',
+    service: 'SankalpEV API',
     storageMode: getStoreMode(),
     timestamp: new Date().toISOString(),
   });
@@ -58,6 +58,6 @@ app.use((err, req, res, _next) => {
 
 initStore().then(({ mode }) => {
   app.listen(PORT, () => {
-    console.log(`EV Fleet Optimizer API listening on http://localhost:${PORT} (storage: ${mode})`);
+    console.log(`SankalpEV API listening on http://localhost:${PORT} (storage: ${mode})`);
   });
 });

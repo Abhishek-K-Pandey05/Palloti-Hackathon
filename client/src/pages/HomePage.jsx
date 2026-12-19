@@ -16,14 +16,14 @@ import FeaturesZigzag from '../components/FeaturesZigzag';
 
 const FOOTER_MODALS = {
   about: {
-    title: 'About EV Fleet Optimizer',
+    title: 'About SankalpEV',
     icon: Building2,
-    body: 'EV Fleet Optimizer is a unified logistics software platform designed for commercial electric vehicle fleets. It connects dispatch administrators and delivery partners through transparent vehicle allocation scoring, energy-aware routing, battery diagnostics, and charging hub coordination.',
+    body: 'SankalpEV is a unified logistics software platform designed for commercial electric vehicle fleets. It connects dispatch administrators and delivery partners through transparent vehicle allocation scoring, energy-aware routing, battery diagnostics, and charging hub coordination.',
   },
   contact: {
     title: 'Contact Us',
     icon: Mail,
-    body: 'Have questions about onboarding your electric fleet or running a pilot? Reach our team at support@evfleetoptimizer.com or call +91 712 555 0194 (Mon–Sat, 09:00–19:00 IST). Office: Sitabuldi Central Tech Park, Nagpur.',
+    body: 'Have questions about onboarding your electric fleet or running a pilot? Reach our team at support@sankalpev.com or call +91 712 555 0194 (Mon–Sat, 09:00–19:00 IST). Office: Sitabuldi Central Tech Park, Nagpur.',
   },
   privacy: {
     title: 'Privacy Policy',
@@ -369,7 +369,7 @@ export default function HomePage() {
             {activeModal === 'contact' && (
               <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
                 <Phone className="h-3.5 w-3.5 text-electric-600" />
-                <span>+91 712 555 0194 · support@evfleetoptimizer.com</span>
+                <span>+91 712 555 0194 · support@sankalpev.com</span>
               </div>
             )}
             <button

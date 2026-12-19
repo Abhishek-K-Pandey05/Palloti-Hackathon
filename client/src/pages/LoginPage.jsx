@@ -116,7 +116,7 @@ export default function LoginPage() {
                 Role-Based Access
               </p>
               <h1 className="mt-3 text-2xl sm:text-3xl font-display font-semibold leading-tight text-navy-900">
-                Sign in to EV Fleet Optimizer
+                Sign in to SankalpEV
               </h1>
               <p className="mt-3 text-sm text-slate-600 leading-relaxed">
                 Separate workspaces tailored for fleet administrators and on-road delivery partners.

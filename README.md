@@ -1,4 +1,4 @@
-# EV Fleet Optimizer
+# SankalpEV
 
 A full-stack **EV Fleet Optimization and Management Platform** built for logistics administrators and electric delivery partners.
 

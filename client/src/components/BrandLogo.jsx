@@ -10,7 +10,7 @@ export function BrandLogo({ dark = false, size = 'md' }) {
         <Zap className="h-5 w-5 text-white fill-white/20" strokeWidth={2.2} />
       </div>
       <span className={`${textClass} font-display font-semibold tracking-tight ${dark ? 'text-white' : 'text-navy-900'}`}>
-        EV Fleet <span className="text-electric-500">Optimizer</span>
+        Sankalp<span className="text-electric-500">EV</span>
       </span>
     </div>
   );
