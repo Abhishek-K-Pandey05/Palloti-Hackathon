@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Truck,
-  Route,
-  MapPin,
-  BatteryCharging,
   Zap,
-  BarChart3,
-  PackageCheck,
-  BellRing,
   ArrowRight,
   Smartphone,
   ShieldCheck,
@@ -19,57 +12,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
-
-const FEATURES = [
-  {
-    icon: Truck,
-    title: 'Smart Vehicle Allocation',
-    description:
-      'Score and assign the best electric vehicle for each order based on battery charge, health, range margin, availability, and distance to pickup.',
-  },
-  {
-    icon: Route,
-    title: 'Intelligent Route Optimization',
-    description:
-      'Compare energy-efficient, shortest, and express routes with estimated kWh usage, traffic impact, and automatic charging stop suggestions.',
-  },
-  {
-    icon: MapPin,
-    title: 'Real-Time Vehicle Tracking',
-    description:
-      'Monitor active deliveries, idle units, charging vehicles, and maintenance flags on an interactive fleet map with instant status popups.',
-  },
-  {
-    icon: BatteryCharging,
-    title: 'Battery Health Monitoring',
-    description:
-      'Track state of charge, state of health, pack capacity, cycle counts, and color-coded alerts to prevent unexpected downtime.',
-  },
-  {
-    icon: Zap,
-    title: 'Smart Charging Station Management',
-    description:
-      'Locate nearby charging hubs with open connectors, charger speeds, estimated charge durations, and vehicle-specific recommendations.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Fleet Energy Analytics',
-    description:
-      'Analyze daily, weekly, and monthly energy consumption, regenerative recovery, vehicle utilization, and exportable CSV performance reports.',
-  },
-  {
-    icon: PackageCheck,
-    title: 'Delivery Management',
-    description:
-      'Manage every dispatch lifecycle from assignment and pickup through transit and completion with synchronized driver mobile updates.',
-  },
-  {
-    icon: BellRing,
-    title: 'Automated Alerts and Notifications',
-    description:
-      'Send low-battery warnings, route updates, priority changes, and direct dispatcher instructions straight to delivery partners.',
-  },
-];
+import FeaturesZigzag from '../components/FeaturesZigzag';
 
 const FOOTER_MODALS = {
   about: {
@@ -229,38 +172,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-electric-600">
-              Platform Capabilities
-            </p>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-display font-semibold text-navy-900">
-              Everything required to run an electric logistics fleet
-            </h2>
-            <p className="mt-3 text-slate-600 text-sm sm:text-base">
-              Built to balance delivery commitments with battery capacity, health diagnostics, and
-              charging station availability.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {FEATURES.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="group rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white p-6 transition-all hover:shadow-md hover:border-slate-300"
-              >
-                <div className="h-11 w-11 rounded-xl bg-electric-50 border border-electric-100 text-electric-500 flex items-center justify-center mb-4 group-hover:bg-electric-500 group-hover:text-white group-hover:border-electric-500 transition-colors">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="font-display font-semibold text-navy-900 text-base">{title}</h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Features Section — Animated Circular Zigzag */}
+      <FeaturesZigzag />
 
       {/* Download Mobile Application Section */}
       <section className="py-20 bg-slate-50 border-t border-slate-200/80">
