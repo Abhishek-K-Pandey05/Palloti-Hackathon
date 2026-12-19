@@ -175,13 +175,24 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section — Clean Minimal Layout */}
-      <section className="relative bg-gradient-to-br from-white via-slate-50/70 to-electric-50/80 text-navy-900 border-b border-slate-200/80 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* Hero Section — Clean Executive Split Layout */}
+      <section className="bg-[#F9FBFC] text-electric-500 border-b border-slate-200/80 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6">
-            <h1 className="text-3xl sm:text-5xl font-display font-bold tracking-tight leading-tight text-navy-900">
-              Smart EV Fleet Management &amp; Optimization
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-display font-bold tracking-tight leading-[1.08] text-electric-500">
+              Smart EV Fleet
+              <br />
+              Management.
+              <br />
+              Efficient Logistics.
+              <br />
+              Sustainable Future.
             </h1>
+
+            <p className="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg">
+              Optimize your electric vehicle fleet with intelligent vehicle allocation, efficient
+              route planning, battery monitoring, and smart charging management.
+            </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -193,25 +204,29 @@ export default function HomePage() {
               </Link>
               <Link
                 to="/login?role=admin"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-electric-50 border border-electric-100 text-electric-500 font-semibold text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-electric-50 border border-slate-200 text-electric-500 font-semibold text-sm transition-colors shadow-sm"
               >
                 Company Login
               </Link>
               <Link
                 to="/login?role=driver"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-electric-50 hover:bg-electric-100 border border-electric-100 text-electric-500 font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-electric-50 border border-slate-200 text-electric-500 font-semibold text-sm transition-colors shadow-sm"
               >
                 Delivery Partner Login
               </Link>
             </div>
+
+            <p className="mt-6 text-xs text-slate-500">
+              Built for fleet administrators and delivery partners · Desktop &amp; mobile ready · Demo workspace included
+            </p>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="bg-white p-2.5 sm:p-3 rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/60">
+            <div className="rounded-2xl overflow-hidden shadow-xl shadow-slate-300/40 border border-slate-200/80 bg-white">
               <img
-                src="/hero-ev-fleet.jpg"
-                alt="Electric delivery vans on optimized green logistics routes"
-                className="w-full h-auto rounded-2xl object-cover"
+                src="/hero-solar-ev-fleet.jpg"
+                alt="Electric delivery vans charging under a solar canopy"
+                className="w-full h-[320px] sm:h-[400px] lg:h-[440px] object-cover"
               />
             </div>
           </div>
