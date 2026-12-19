@@ -10,7 +10,6 @@ import RegisterCompanyPage from './pages/RegisterCompanyPage';
 import AdminLayout from './layouts/AdminLayout';
 import AdminOverview from './pages/admin/AdminOverview';
 import FleetAndAllocationPage from './pages/admin/FleetAndAllocationPage';
-import DeliveryManagementPage from './pages/admin/DeliveryManagementPage';
 import TrackAndRoutePage from './pages/admin/TrackAndRoutePage';
 import BatteryHealthPage from './pages/admin/BatteryHealthPage';
 import ChargingStationsPage from './pages/admin/ChargingStationsPage';
@@ -67,7 +66,6 @@ export default function App() {
         <Route index element={<AdminOverview />} />
         <Route path="fleet" element={<FleetAndAllocationPage />} />
         <Route path="allot-vehicle" element={<Navigate to="/admin/fleet?tab=allot" replace />} />
-        <Route path="deliveries" element={<DeliveryManagementPage />} />
         <Route path="track-route" element={<TrackAndRoutePage />} />
         <Route path="track-location" element={<Navigate to="/admin/track-route?tab=track" replace />} />
         <Route path="route-optimization" element={<Navigate to="/admin/track-route?tab=route" replace />} />

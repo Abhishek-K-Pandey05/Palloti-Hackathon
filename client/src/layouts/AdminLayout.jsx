@@ -3,7 +3,6 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Truck,
-  Package,
   MapPin,
   BatteryCharging,
   Zap,
@@ -20,7 +19,6 @@ import { useAuth } from '../context/AuthContext';
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/fleet', label: 'Fleet & Allocation', icon: Truck },
-  { to: '/admin/deliveries', label: 'Delivery Management', icon: Package },
   { to: '/admin/track-route', label: 'Track & Optimize', icon: MapPin },
   { to: '/admin/battery-health', label: 'Battery Health', icon: BatteryCharging },
   { to: '/admin/charging-stations', label: 'Charging Stations', icon: Zap },
