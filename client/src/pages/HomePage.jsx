@@ -406,7 +406,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="mt-auto bg-white border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
             <span className="text-xs text-slate-400">© {new Date().getFullYear()} All rights reserved.</span>

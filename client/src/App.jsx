@@ -1,6 +1,7 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import VoltSyncCompanion from './components/VoltSyncCompanion';
 
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -46,8 +47,12 @@ function ProtectedRoute({ allowedRole, children }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isDriverRoute = pathname.startsWith('/driver');
+
   return (
-    <Routes>
+    <>
+      <Routes>
       {/* Public Routes */}
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -92,8 +97,10 @@ export default function App() {
         <Route path="profile" element={<DriverProfilePage />} />
       </Route>
 
-      {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <VoltSyncCompanion zIndex={35} bottomOffset={isDriverRoute ? 68 : 0} />
+    </>
   );
 }

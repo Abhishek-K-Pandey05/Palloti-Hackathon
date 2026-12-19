@@ -1,0 +1,67 @@
+/* VoltSync Scroll Companion – fixed, non-interactive, zero layout impact */
+.vs-companion {
+  --vs-teal: #0fa3a3;
+  --vs-lime: #a3e635;
+  --vs-road-y: 8px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--vs-bottom, 0px);
+  height: var(--vs-h, 64px);
+  padding: 0 20px env(safe-area-inset-bottom, 0px);
+  box-sizing: content-box;
+  pointer-events: none;      /* never blocks clicks, forms or nav */
+  user-select: none;
+  z-index: var(--vs-z, 40);
+  contain: layout style;
+}
+
+.vs-lane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* faint dashed road */
+.vs-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--vs-road-y);
+  height: 0;
+  border-top: 1px dashed rgba(15, 163, 163, 0.25);
+}
+
+/* progress route: teal → lime, grows with scroll */
+.vs-route {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--vs-road-y) - 1px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--vs-teal), var(--vs-lime));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.vs-truck {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--vs-road-y) - 3px);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  filter: drop-shadow(0 1px 1.5px rgba(11, 42, 51, 0.18));
+}
+
+@media (max-width: 639px) {
+  .vs-companion { padding-left: 12px; padding-right: 12px; --vs-road-y: 6px; }
+  .vs-truck { filter: none; }   /* cheaper on phones */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-truck, .vs-route { will-change: auto; }
+}
+
+/* Don't print it */
+@media print { .vs-companion { display: none; } }

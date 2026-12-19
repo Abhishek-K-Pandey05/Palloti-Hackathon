@@ -24,7 +24,7 @@ export default function DriverLayout() {
         </header>
 
         {/* Scrollable Screen Content */}
-        <main className="flex-1 p-4 pb-24">
+        <main className="flex-1 p-4 pb-32">
           <Outlet />
         </main>
 

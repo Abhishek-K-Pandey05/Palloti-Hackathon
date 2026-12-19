@@ -107,7 +107,7 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-8 pb-20">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           {/* Left Panel — Light Mint/Sky Theme */}
           <div className="lg:col-span-5 bg-gradient-to-br from-blue-50/90 via-white to-sky-50/90 border-b lg:border-b-0 lg:border-r border-slate-200 text-navy-900 p-8 sm:p-10 flex flex-col justify-between">
