@@ -1,7 +1,7 @@
 import React from 'react';
 
 export function BrandLogo({ dark = false, size = 'md' }) {
-  const imgClass = size === 'sm' ? 'h-7 w-auto' : 'h-9 w-auto';
+  const imgClass = size === 'sm' ? 'h-5 w-auto' : 'h-6 w-auto';
   const textClass = size === 'sm' ? 'text-base' : 'text-lg';
   return (
     <div className="flex items-center gap-2.5 select-none">

@@ -67,10 +67,10 @@ export default function TruckSVG({ wheelRotate, simplified = false }) {
         {/* SankalpEV logo branding on cargo side */}
         <image
           href="/sankalpev-logo.png"
-          x="44"
-          y="16"
-          width="46"
-          height="33"
+          x="49"
+          y="20"
+          width="36"
+          height="22"
           preserveAspectRatio="xMidYMid meet"
         />
       </g>
