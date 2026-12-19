@@ -1,17 +1,18 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Truck, CarFront } from 'lucide-react';
+import { Truck, PlusCircle } from 'lucide-react';
 import AllotVehiclePage from './AllotVehiclePage';
-import FleetManagementPage from './FleetManagementPage';
+import AddEVPage from './AddEVPage';
 
 const TABS = [
   { id: 'allot', label: 'Allot Vehicle', icon: Truck },
-  { id: 'manage', label: 'Fleet Management', icon: CarFront },
+  { id: 'add', label: 'Add EV', icon: PlusCircle },
 ];
 
 export default function FleetAndAllocationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'manage' ? 'manage' : 'allot';
+  const activeTab =
+    searchParams.get('tab') === 'add' || searchParams.get('tab') === 'manage' ? 'add' : 'allot';
 
   const switchTab = (tabId) => {
     setSearchParams({ tab: tabId }, { replace: true });
@@ -44,7 +45,7 @@ export default function FleetAndAllocationPage() {
       </div>
 
       {/* Active View */}
-      {activeTab === 'allot' ? <AllotVehiclePage /> : <FleetManagementPage />}
+      {activeTab === 'allot' ? <AllotVehiclePage /> : <AddEVPage />}
     </div>
   );
 }
