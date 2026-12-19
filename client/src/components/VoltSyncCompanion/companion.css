@@ -1,7 +1,7 @@
 /* VoltSync Scroll Companion – fixed, non-interactive, zero layout impact */
 .vs-companion {
-  --vs-teal: #0fa3a3;
-  --vs-lime: #a3e635;
+  --vs-teal: #0f213d;
+  --vs-lime: #3b82f6;
   --vs-road-y: 8px;
   position: fixed;
   left: 0;
@@ -29,7 +29,7 @@
   right: 0;
   bottom: var(--vs-road-y);
   height: 0;
-  border-top: 1px dashed rgba(15, 163, 163, 0.25);
+  border-top: 1px dashed rgba(15, 33, 61, 0.22);
 }
 
 /* progress route: teal → lime, grows with scroll */
@@ -40,7 +40,7 @@
   bottom: calc(var(--vs-road-y) - 1px);
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--vs-teal), var(--vs-lime));
+  background: linear-gradient(90deg, var(--vs-teal), #334155 60%, var(--vs-lime));
   transform-origin: left center;
   will-change: transform;
 }
