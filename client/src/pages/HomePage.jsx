@@ -143,47 +143,45 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Header — strictly Logo + ONLY Register Logistics & Login */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+      {/* Header — Logo + Home, About Us, Contact Us */}
+      <header id="home" className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="shrink-0">
             <BrandLogo />
           </Link>
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium text-navy-900 border border-slate-300 bg-white hover:bg-slate-50 transition-colors"
+          <nav className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="px-3 sm:px-4 py-2 rounded-xl text-sm font-medium text-electric-500 hover:bg-electric-50 transition-colors"
             >
-              Register Logistics
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold text-white bg-electric-500 hover:bg-electric-600 transition-colors shadow-sm"
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveModal('about')}
+              className="px-3 sm:px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-electric-500 hover:bg-electric-50 transition-colors"
             >
-              Login
-            </Link>
-          </div>
+              About Us
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveModal('contact')}
+              className="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold text-white bg-electric-500 hover:bg-electric-600 transition-colors shadow-sm"
+            >
+              Contact Us
+            </button>
+          </nav>
         </div>
       </header>
 
-      {/* Hero Section — Bright Light & #0F213D Theme */}
+      {/* Hero Section — Clean Minimal Layout */}
       <section className="relative bg-gradient-to-br from-white via-slate-50/70 to-electric-50/80 text-navy-900 border-b border-slate-200/80 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-50 border border-electric-100 text-electric-500 text-xs font-medium mb-5">
-              <Zap className="h-3.5 w-3.5 text-electric-500" />
-              Enterprise EV Logistics Platform
-            </div>
-
             <h1 className="text-3xl sm:text-5xl font-display font-bold tracking-tight leading-tight text-navy-900">
               Smart EV Fleet Management &amp; Optimization
             </h1>
-
-            <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Coordinate electric delivery fleets from one bright, clean workspace — optimize vehicle
-              allocation, energy-efficient delivery routes, battery health monitoring, and charging
-              schedules for both logistics administrators and delivery partners.
-            </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -205,21 +203,6 @@ export default function HomePage() {
               >
                 Delivery Partner Login
               </Link>
-            </div>
-
-            <div className="mt-10 grid grid-cols-3 gap-6 max-w-md pt-7 border-t border-slate-200">
-              <div>
-                <p className="text-xl sm:text-2xl font-display font-semibold text-navy-900">2 Roles</p>
-                <p className="text-xs text-slate-500 mt-0.5">Admin &amp; Driver</p>
-              </div>
-              <div>
-                <p className="text-xl sm:text-2xl font-display font-semibold text-electric-500">Multi-Factor</p>
-                <p className="text-xs text-slate-500 mt-0.5">EV Allocation</p>
-              </div>
-              <div>
-                <p className="text-xl sm:text-2xl font-display font-semibold text-skyaccent-600">Energy-First</p>
-                <p className="text-xs text-slate-500 mt-0.5">Route Planning</p>
-              </div>
             </div>
           </div>
 
