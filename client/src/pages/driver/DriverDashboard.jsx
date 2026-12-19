@@ -33,8 +33,8 @@ export default function DriverDashboard() {
 
   return (
     <div className="space-y-4">
-      {/* Driver Hero Card — Light Theme */}
-      <div className="bg-gradient-to-br from-white via-emerald-50/55 to-sky-50/65 border border-slate-200 text-navy-900 rounded-2xl p-5 shadow-sm">
+      {/* Driver Hero Card — Light & Dark Blue Theme */}
+      <div className="bg-gradient-to-br from-white via-blue-50/55 to-sky-50/65 border border-slate-200 text-navy-900 rounded-2xl p-5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-slate-500">Delivery Partner</p>

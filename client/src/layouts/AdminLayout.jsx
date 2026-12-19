@@ -78,7 +78,7 @@ export default function AdminLayout() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-emerald-50 text-electric-700 border border-emerald-200/80'
+                  ? 'bg-blue-50 text-electric-600 border border-blue-200/90'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900 border border-transparent'
               }`
             }
@@ -150,7 +150,7 @@ export default function AdminLayout() {
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-electric-500" />
             </button>
             <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200">
-              <div className="h-8 w-8 rounded-full bg-emerald-100 text-electric-700 border border-emerald-200 flex items-center justify-center text-xs font-semibold">
+              <div className="h-8 w-8 rounded-full bg-blue-100 text-electric-600 border border-blue-200 flex items-center justify-center text-xs font-semibold">
                 {(user?.name || 'A').slice(0, 1).toUpperCase()}
               </div>
               <div className="leading-tight">

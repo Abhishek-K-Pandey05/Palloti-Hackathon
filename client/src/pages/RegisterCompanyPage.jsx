@@ -509,7 +509,7 @@ export default function RegisterCompanyPage() {
               >
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-emerald-50 border border-emerald-200 text-electric-700 flex items-center justify-center font-display font-semibold text-sm">
+                    <div className="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 text-electric-600 flex items-center justify-center font-display font-semibold text-sm">
                       {idx + 1}
                     </div>
                     <div>

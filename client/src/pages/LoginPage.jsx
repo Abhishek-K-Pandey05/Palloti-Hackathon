@@ -110,7 +110,7 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           {/* Left Panel — Light Mint/Sky Theme */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-emerald-50/90 via-white to-sky-50/90 border-b lg:border-b-0 lg:border-r border-slate-200 text-navy-900 p-8 sm:p-10 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-gradient-to-br from-blue-50/90 via-white to-sky-50/90 border-b lg:border-b-0 lg:border-r border-slate-200 text-navy-900 p-8 sm:p-10 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-electric-600">
                 Role-Based Access
@@ -124,7 +124,7 @@ export default function LoginPage() {
 
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-emerald-100 text-electric-700 flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-blue-100 text-electric-600 flex items-center justify-center shrink-0">
                     <Shield className="h-4 w-4" />
                   </div>
                   <div>
@@ -280,17 +280,17 @@ export default function LoginPage() {
             </form>
 
             {/* Demo Quick Fill */}
-            <div className="mt-6 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
-              <div className="text-xs text-emerald-900">
+            <div className="mt-6 p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-3">
+              <div className="text-xs text-blue-950">
                 <p className="font-semibold">Demo {role === 'admin' ? 'Admin' : 'Driver'} Credentials</p>
-                <p className="mt-0.5 text-emerald-700 font-mono">
+                <p className="mt-0.5 text-blue-800 font-mono">
                   {role === 'admin' ? 'admin@evfleet.com / admin123' : 'DRV-101 / driver123'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={fillDemo}
-                className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-700 text-xs font-semibold hover:bg-emerald-50 shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-900 text-xs font-semibold hover:bg-blue-50 shrink-0"
               >
                 Use Demo
               </button>
