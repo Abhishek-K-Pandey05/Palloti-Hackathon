@@ -10,6 +10,9 @@ import {
   Mail,
   Phone,
   Building2,
+  Users,
+  Leaf,
+  Layers,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import FeaturesZigzag from '../components/FeaturesZigzag';
@@ -102,7 +105,7 @@ export default function HomePage() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveModal('about')}
+              onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
               className="px-3 sm:px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-electric-500 hover:bg-electric-50 transition-colors"
             >
               About Us
@@ -328,6 +331,90 @@ export default function HomePage() {
           </div>
         </div>
         </section>
+
+        {/* About Us Section — Seamless at the bottom of the front page */}
+        <section id="about" className="relative py-16 sm:py-20 scroll-mt-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white/90 backdrop-blur-sm border border-slate-200/90 rounded-3xl p-8 sm:p-12 shadow-sm">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-electric-500">
+                  About Us
+                </p>
+                <h2 className="mt-2 text-2xl sm:text-3xl font-display font-semibold text-navy-900 leading-tight">
+                  Driving India&apos;s Transition to Smarter Electric Logistics
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+                  <strong className="text-navy-900">SankalpEV</strong> is a unified EV fleet
+                  optimization and management platform built for modern logistics operators and
+                  their delivery partners. We bring vehicle allocation, route efficiency, battery
+                  health tracking, and charging station coordination together in one clean,
+                  easy-to-use workspace.
+                </p>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5">
+                  <div className="h-10 w-10 rounded-xl bg-electric-50 border border-electric-100 text-electric-500 flex items-center justify-center mb-3">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display font-semibold text-navy-900 text-sm">
+                    Unified Fleet Command
+                  </h3>
+                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                    Connects logistics administrators and on-road delivery partners with real-time
+                    dispatch status and clear role-based workflows.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mb-3">
+                    <Leaf className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display font-semibold text-navy-900 text-sm">
+                    Energy-First Optimization
+                  </h3>
+                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                    Matches the right EV to every order using battery charge, health, range margin,
+                    and energy-efficient route corridors.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5">
+                  <div className="h-10 w-10 rounded-xl bg-sky-50 border border-sky-200 text-skyaccent-600 flex items-center justify-center mb-3">
+                    <Layers className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display font-semibold text-navy-900 text-sm">
+                    Built for Commercial EVs
+                  </h3>
+                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                    Supports 2-wheeler, 3-wheeler, and 4-wheeler Indian commercial electric fleets
+                    with manufacturer-specific technical catalogs.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Office: Sitabuldi Central Tech Park, Nagpur ·{' '}
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal('contact')}
+                    className="font-semibold text-electric-500 hover:underline"
+                  >
+                    support@sankalpev.com
+                  </button>
+                </p>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold transition-colors shadow-sm shrink-0"
+                >
+                  Register Your Fleet
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* Footer */}
@@ -338,7 +425,10 @@ export default function HomePage() {
             <span className="text-xs text-slate-400">© {new Date().getFullYear()} All rights reserved.</span>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
-            <button onClick={() => setActiveModal('about')} className="hover:text-navy-900 transition-colors">
+            <button
+              onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+              className="hover:text-navy-900 transition-colors"
+            >
               About Us
             </button>
             <button onClick={() => setActiveModal('contact')} className="hover:text-navy-900 transition-colors">
