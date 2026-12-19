@@ -24,17 +24,97 @@ const frac = (dist) => (dist / TOTAL_LEN) * DRAW_DURATION;
 
 const POINTS = [
   // Row 1 (left → right)
-  { id: '01', icon: Truck, title: 'Smart Vehicle Allocation', x: 300, y: 80, delay: frac(160) },
-  { id: '02', icon: Route, title: 'Intelligent Route Optimization', x: 600, y: 80, delay: frac(460) },
+  {
+    id: '01',
+    icon: Truck,
+    title: 'Smart Vehicle Allocation',
+    x: 300,
+    y: 80,
+    delay: frac(160),
+    color: '#2563EB', // Blue
+    bgSoft: '#EFF6FF',
+    ring: 'rgba(37, 99, 235, 0.25)',
+  },
+  {
+    id: '02',
+    icon: Route,
+    title: 'Intelligent Route Optimization',
+    x: 600,
+    y: 80,
+    delay: frac(460),
+    color: '#7C3AED', // Violet
+    bgSoft: '#F5F3FF',
+    ring: 'rgba(124, 58, 237, 0.25)',
+  },
   // Row 2 (right → left)
-  { id: '03', icon: MapPin, title: 'Real-Time Vehicle Tracking', x: 600, y: 240, delay: frac(620 + Math.PI * R + 160) },
-  { id: '04', icon: BatteryCharging, title: 'Battery Health Monitoring', x: 300, y: 240, delay: frac(620 + Math.PI * R + 460) },
+  {
+    id: '03',
+    icon: MapPin,
+    title: 'Real-Time Vehicle Tracking',
+    x: 600,
+    y: 240,
+    delay: frac(620 + Math.PI * R + 160),
+    color: '#0891B2', // Teal/Cyan
+    bgSoft: '#ECFEFF',
+    ring: 'rgba(8, 145, 178, 0.25)',
+  },
+  {
+    id: '04',
+    icon: BatteryCharging,
+    title: 'Battery Health Monitoring',
+    x: 300,
+    y: 240,
+    delay: frac(620 + Math.PI * R + 460),
+    color: '#059669', // Emerald
+    bgSoft: '#ECFDF5',
+    ring: 'rgba(5, 150, 105, 0.25)',
+  },
   // Row 3 (left → right)
-  { id: '05', icon: Zap, title: 'Smart Charging Station Management', x: 300, y: 400, delay: frac(2 * 620 + 2 * Math.PI * R + 160) },
-  { id: '06', icon: BarChart3, title: 'Fleet Energy Analytics', x: 600, y: 400, delay: frac(2 * 620 + 2 * Math.PI * R + 460) },
+  {
+    id: '05',
+    icon: Zap,
+    title: 'Smart Charging Station Management',
+    x: 300,
+    y: 400,
+    delay: frac(2 * 620 + 2 * Math.PI * R + 160),
+    color: '#D97706', // Amber
+    bgSoft: '#FFFBEB',
+    ring: 'rgba(217, 119, 6, 0.25)',
+  },
+  {
+    id: '06',
+    icon: BarChart3,
+    title: 'Fleet Energy Analytics',
+    x: 600,
+    y: 400,
+    delay: frac(2 * 620 + 2 * Math.PI * R + 460),
+    color: '#0284C7', // Sky
+    bgSoft: '#F0F9FF',
+    ring: 'rgba(2, 132, 199, 0.25)',
+  },
   // Row 4 (right → left)
-  { id: '07', icon: PackageCheck, title: 'Delivery Management', x: 600, y: 560, delay: frac(3 * 620 + 3 * Math.PI * R + 160) },
-  { id: '08', icon: BellRing, title: 'Automated Alerts and Notifications', x: 300, y: 560, delay: frac(3 * 620 + 3 * Math.PI * R + 460) },
+  {
+    id: '07',
+    icon: PackageCheck,
+    title: 'Delivery Management',
+    x: 600,
+    y: 560,
+    delay: frac(3 * 620 + 3 * Math.PI * R + 160),
+    color: '#E11D48', // Rose
+    bgSoft: '#FFF1F2',
+    ring: 'rgba(225, 29, 72, 0.25)',
+  },
+  {
+    id: '08',
+    icon: BellRing,
+    title: 'Automated Alerts and Notifications',
+    x: 300,
+    y: 560,
+    delay: frac(3 * 620 + 3 * Math.PI * R + 460),
+    color: '#9333EA', // Purple
+    bgSoft: '#FAF5FF',
+    ring: 'rgba(147, 51, 234, 0.25)',
+  },
 ];
 
 const SERPENTINE_PATH = [
@@ -98,20 +178,20 @@ export default function FeaturesZigzag() {
               fill="none"
               aria-hidden="true"
             >
-              {/* Faint base track */}
+              {/* Faint slim base track */}
               <path
                 d={SERPENTINE_PATH}
                 stroke="#E2E8F0"
-                strokeWidth="6"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
 
-              {/* Self-drawing navy-blue roadmap path (linear timing matches milestone delays) */}
+              {/* Self-drawing slim navy-blue roadmap path */}
               <motion.path
                 d={SERPENTINE_PATH}
                 stroke="#0F213D"
-                strokeWidth="6.5"
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
@@ -122,10 +202,10 @@ export default function FeaturesZigzag() {
               {/* Subtle emerald traveling dot along the exact path once line reveal completes */}
               {!reduce && cycleStarted && (
                 <>
-                  <circle r="11" fill="#10B981" opacity="0.24">
+                  <circle r="9" fill="#10B981" opacity="0.22">
                     <animateMotion dur="7.6s" repeatCount="indefinite" path={SERPENTINE_PATH} />
                   </circle>
-                  <circle r="5.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="2">
+                  <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8">
                     <animateMotion dur="7.6s" repeatCount="indefinite" path={SERPENTINE_PATH} />
                   </circle>
                 </>
@@ -163,21 +243,27 @@ export default function FeaturesZigzag() {
                     }}
                     className="relative group"
                   >
-                    {/* Subtle emerald glowing ring when active */}
+                    {/* Subtle colored glowing ring when active */}
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute -inset-2 rounded-full bg-emerald-500/15 ring-2 ring-emerald-500/45 transition-all duration-500 pointer-events-none"
+                        className="absolute -inset-2 rounded-full transition-all duration-500 pointer-events-none"
+                        style={{
+                          backgroundColor: point.ring,
+                          boxShadow: `0 0 0 2px ${point.color}55`,
+                        }}
                       />
                     )}
 
-                    {/* Consistent 72px circle with perfectly centered vector icon */}
+                    {/* Consistent circle with vibrant colorful vector icon */}
                     <div
-                      className={`relative h-[68px] w-[68px] md:h-[74px] md:w-[74px] rounded-full border-[3px] flex items-center justify-center transition-all duration-300 cursor-default ${
-                        isActive
-                          ? 'bg-electric-500 border-electric-500 text-white shadow-lg shadow-emerald-500/20'
-                          : 'bg-white border-electric-500 text-electric-500 shadow-sm group-hover:bg-electric-500 group-hover:text-white'
-                      }`}
+                      className="relative h-[68px] w-[68px] md:h-[74px] md:w-[74px] rounded-full border-2 flex items-center justify-center transition-all duration-300 cursor-default shadow-sm"
+                      style={{
+                        backgroundColor: isActive ? point.color : point.bgSoft,
+                        borderColor: point.color,
+                        color: isActive ? '#FFFFFF' : point.color,
+                        boxShadow: isActive ? `0 8px 20px -4px ${point.ring}` : undefined,
+                      }}
                     >
                       {/* Icon fades in right after circle appears */}
                       <motion.div
@@ -190,11 +276,11 @@ export default function FeaturesZigzag() {
                         transition={{ delay: d + 0.16, duration: 0.3 }}
                         className="flex items-center justify-center"
                       >
-                        <Icon className="h-6 w-6 md:h-7 md:w-7" strokeWidth={1.9} />
+                        <Icon className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2} />
                       </motion.div>
                     </div>
 
-                    {/* Milestone Number Badge — pops in subtly */}
+                    {/* Milestone Number Badge — colored to match each icon */}
                     <motion.span
                       initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
                       animate={
@@ -209,9 +295,8 @@ export default function FeaturesZigzag() {
                         stiffness: 320,
                         damping: 18,
                       }}
-                      className={`absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm transition-colors duration-300 ${
-                        isActive ? 'bg-emerald-500 text-white' : 'bg-electric-500 text-white'
-                      }`}
+                      className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm text-white transition-colors duration-300"
+                      style={{ backgroundColor: point.color }}
                     >
                       {point.id}
                     </motion.span>
@@ -243,9 +328,9 @@ export default function FeaturesZigzag() {
 
         {/* MOBILE (<640px): Clean Vertical Centered Roadmap */}
         <div className="sm:hidden relative mt-10 max-w-sm mx-auto">
-          <div className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[3px] bg-slate-200 rounded-full" />
+          <div className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[2px] bg-slate-200 rounded-full" />
           <motion.div
-            className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[3px] bg-electric-500 origin-top rounded-full"
+            className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[2px] bg-electric-500 origin-top rounded-full"
             initial={reduce ? { scaleY: 1 } : { scaleY: 0 }}
             animate={inView || reduce ? { scaleY: 1 } : { scaleY: 0 }}
             transition={{ duration: 1.8, ease: 'linear' }}
@@ -269,7 +354,9 @@ export default function FeaturesZigzag() {
                     transition={{ delay: d + 0.18, duration: 0.3 }}
                     className={`flex-1 flex flex-col ${isLeft ? 'items-end text-right' : 'items-start text-left'}`}
                   >
-                    <span className="text-[10px] font-bold text-emerald-600">{point.id}</span>
+                    <span className="text-[10px] font-bold" style={{ color: point.color }}>
+                      {point.id}
+                    </span>
                     <span className="text-xs font-display font-semibold text-navy-900 leading-snug">
                       {point.title}
                     </span>
@@ -279,13 +366,15 @@ export default function FeaturesZigzag() {
                     initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
                     animate={inView || reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
                     transition={{ delay: d, duration: 0.35, type: 'spring', stiffness: 220, damping: 18 }}
-                    className={`relative z-10 h-14 w-14 rounded-full border-[2.5px] flex items-center justify-center shrink-0 transition-all duration-300 ${
-                      isActive
-                        ? 'bg-electric-500 border-electric-500 text-white shadow-md ring-4 ring-emerald-500/20'
-                        : 'bg-white border-electric-500 text-electric-500 shadow-sm'
-                    }`}
+                    className="relative z-10 h-14 w-14 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm"
+                    style={{
+                      backgroundColor: isActive ? point.color : point.bgSoft,
+                      borderColor: point.color,
+                      color: isActive ? '#FFFFFF' : point.color,
+                      boxShadow: isActive ? `0 0 0 4px ${point.ring}` : undefined,
+                    }}
                   >
-                    <Icon className="h-5 w-5" strokeWidth={1.9} />
+                    <Icon className="h-5 w-5" strokeWidth={2} />
                   </motion.div>
 
                   <div className="flex-1" />
