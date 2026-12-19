@@ -1,0 +1,52 @@
+{
+  "name": "SankalpEV Driver",
+  "short_name": "SankalpEV",
+  "description": "EV delivery partner companion for deliveries, route navigation, battery monitoring, and affordable charging stations.",
+  "start_url": "/driver",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F213D",
+  "categories": ["business", "navigation", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Delivery Map",
+      "short_name": "Map",
+      "url": "/driver/map",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Lowest Charging Prices",
+      "short_name": "Charging",
+      "url": "/driver/charging?sort=price",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Battery Status",
+      "short_name": "Battery",
+      "url": "/driver/battery",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

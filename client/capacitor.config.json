@@ -1,0 +1,20 @@
+{
+  "appId": "com.sankalpev.driver",
+  "appName": "SankalpEV Driver",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#F8FAFC",
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0F213D",
+      "showSpinner": false
+    }
+  }
+}

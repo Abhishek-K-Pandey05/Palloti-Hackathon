@@ -42,6 +42,18 @@ function ProtectedRoute({ allowedRole, children }) {
   return children;
 }
 
+function HomeOrDriverRedirect() {
+  const isStandaloneApp =
+    typeof window !== 'undefined' &&
+    (window.Capacitor?.isNativePlatform?.() ||
+      window.matchMedia?.('(display-mode: standalone)')?.matches);
+
+  if (isStandaloneApp) {
+    return <Navigate to="/driver" replace />;
+  }
+  return <HomePage />;
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const isDriverRoute = pathname.startsWith('/driver');
@@ -50,7 +62,7 @@ export default function App() {
     <>
       <Routes>
       {/* Public Routes */}
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<HomeOrDriverRedirect />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterCompanyPage />} />
 
