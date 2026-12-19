@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Truck,
   Route,
@@ -9,130 +9,104 @@ import {
   BellRing,
 } from 'lucide-react';
 
-// Exact 3-row straight horizontal bars + true circular semicircular U-turns (right → left)
-// viewBox: 900 x 500, horizontal bars from x=140 to x=760, arc radius R=80, row spacing = 160
-const VIEW_W = 900;
-const VIEW_H = 500;
-const R = 80;
-const DRAW_DURATION = 2.6; // seconds for full progressive line reveal
-
-// Total arc length: 3*620 + 2*(PI*80) = 1860 + 502.65 = 2362.65
-const TOTAL_LEN = 3 * 620 + 2 * Math.PI * R;
-const frac = (dist) => (dist / TOTAL_LEN) * DRAW_DURATION;
-
-const POINTS = [
-  // Row 1 (left → right)
-  {
-    id: '01',
-    icon: Truck,
-    title: 'Smart Vehicle Allocation',
-    x: 300,
-    y: 80,
-    delay: frac(160),
-    color: '#2563EB', // Blue
-    bgSoft: '#EFF6FF',
-    ring: 'rgba(37, 99, 235, 0.25)',
-  },
-  {
-    id: '02',
-    icon: Route,
-    title: 'Intelligent Route Optimization',
-    x: 600,
-    y: 80,
-    delay: frac(460),
-    color: '#7C3AED', // Violet
-    bgSoft: '#F5F3FF',
-    ring: 'rgba(124, 58, 237, 0.25)',
-  },
-  // Row 2 (right → left)
-  {
-    id: '03',
-    icon: MapPin,
-    title: 'Real-Time Vehicle Tracking',
-    x: 600,
-    y: 240,
-    delay: frac(620 + Math.PI * R + 160),
-    color: '#0891B2', // Teal/Cyan
-    bgSoft: '#ECFEFF',
-    ring: 'rgba(8, 145, 178, 0.25)',
-  },
-  {
-    id: '04',
-    icon: BatteryCharging,
-    title: 'Battery Health Monitoring',
-    x: 300,
-    y: 240,
-    delay: frac(620 + Math.PI * R + 460),
-    color: '#059669', // Emerald
-    bgSoft: '#ECFDF5',
-    ring: 'rgba(5, 150, 105, 0.25)',
-  },
-  // Row 3 (left → right)
-  {
-    id: '05',
-    icon: Zap,
-    title: 'Smart Charging Station Management',
-    x: 300,
-    y: 400,
-    delay: frac(2 * 620 + 2 * Math.PI * R + 160),
-    color: '#D97706', // Amber
-    bgSoft: '#FFFBEB',
-    ring: 'rgba(217, 119, 6, 0.25)',
-  },
-  {
-    id: '06',
-    icon: BellRing,
-    title: 'Automated Alerts and Notifications',
-    x: 600,
-    y: 400,
-    delay: frac(2 * 620 + 2 * Math.PI * R + 460),
-    color: '#9333EA', // Purple
-    bgSoft: '#FAF5FF',
-    ring: 'rgba(147, 51, 234, 0.25)',
-  },
+// 6 exact milestones in 2 rows (3 top left→right, smooth right semicircle, 3 bottom right→left)
+const TOP_ROW = [
+  { id: '01', icon: Truck, title: 'Smart Vehicle Allocation', color: '#2563EB' },
+  { id: '02', icon: Route, title: 'Intelligent Route Optimization', color: '#7C3AED' },
+  { id: '03', icon: MapPin, title: 'Real-Time Vehicle Tracking', color: '#0891B2' },
 ];
 
-const SERPENTINE_PATH = [
-  'M 140 80',
-  'L 760 80',
-  `A ${R} ${R} 0 0 1 760 240`,
-  'L 140 240',
-  `A ${R} ${R} 0 0 0 140 400`,
-  'L 760 400',
-].join(' ');
+const BOTTOM_ROW = [
+  { id: '04', icon: BatteryCharging, title: 'Battery Health Monitoring', color: '#059669' },
+  { id: '05', icon: Zap, title: 'Smart Charging Station Management', color: '#D97706' },
+  { id: '06', icon: BellRing, title: 'Automated Alerts and Notifications', color: '#9333EA' },
+];
+
+const ORDER = ['01', '02', '03', '04', '05', '06'];
+
+// SVG Road coordinate system (matches 3-column grid rows vertically at y=115 and y=325)
+const VIEW_W = 1000;
+const VIEW_H = 440;
+const ROAD_PATH = 'M -20 115 L 860 115 A 105 105 0 0 1 860 325 L -20 325';
+const CYCLE_SEC = 7.2;
 
 export default function FeaturesZigzag() {
   const reduce = useReducedMotion();
-  const containerRef = useRef(null);
-  const inView = useInView(containerRef, { once: true, amount: 0.15 });
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [cycleStarted, setCycleStarted] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
 
-  // Start gentle sequential spotlight cycle after the initial line-draw reveal finishes
+  // Sync active card spotlight strictly with the traveling EV along 01 → 02 → 03 → 04 → 05 → 06
   useEffect(() => {
     if (reduce) return;
-    if (!inView) return;
-    const startTimer = setTimeout(() => {
-      setCycleStarted(true);
-    }, (DRAW_DURATION + 0.6) * 1000);
-    return () => clearTimeout(startTimer);
-  }, [inView, reduce]);
-
-  useEffect(() => {
-    if (reduce || !cycleStarted) return;
+    const stepMs = (CYCLE_SEC * 1000) / ORDER.length;
     const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % POINTS.length);
-    }, 950);
+      setActiveStep((prev) => (prev + 1) % ORDER.length);
+    }, stepMs);
     return () => clearInterval(timer);
-  }, [cycleStarted, reduce]);
+  }, [reduce]);
+
+  const activeId = ORDER[activeStep];
+
+  const renderCard = (point) => {
+    const Icon = point.icon;
+    const isActive = !reduce && activeId === point.id;
+
+    return (
+      <motion.div
+        key={point.id}
+        layout
+        initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45 }}
+        onMouseEnter={() => {
+          const idx = ORDER.indexOf(point.id);
+          if (idx !== -1) setActiveStep(idx);
+        }}
+        className={`relative z-10 h-[186px] rounded-2xl px-5 py-5 flex flex-col items-center justify-between text-center transition-all duration-300 cursor-default backdrop-blur-sm ${
+          isActive
+            ? 'bg-slate-50/95 border-2 border-electric-500 shadow-lg shadow-electric-500/10 -translate-y-1'
+            : 'bg-white/95 border border-slate-200/90 shadow-md shadow-slate-200/50 hover:border-electric-500/50 hover:-translate-y-0.5'
+        }`}
+      >
+        {/* Top pill number badge */}
+        <span
+          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide transition-colors duration-300 ${
+            isActive
+              ? 'bg-electric-500 text-white'
+              : 'bg-emerald-50 text-emerald-700'
+          }`}
+        >
+          {point.id}
+        </span>
+
+        {/* Center icon container (circular outline when active, rounded square when inactive) */}
+        <div
+          className={`h-14 w-14 flex items-center justify-center transition-all duration-300 ${
+            isActive
+              ? 'rounded-full bg-white border-2 border-electric-500 text-electric-500 shadow-sm scale-105'
+              : 'rounded-xl bg-slate-50 border border-slate-200/80'
+          }`}
+          style={!isActive ? { color: point.color } : undefined}
+        >
+          <Icon className="h-6 w-6" strokeWidth={2} />
+        </div>
+
+        {/* Short clean title */}
+        <h3
+          className={`text-xs lg:text-[13px] font-display font-semibold leading-snug transition-colors duration-300 ${
+            isActive ? 'text-electric-500' : 'text-navy-900'
+          }`}
+        >
+          {point.title}
+        </h3>
+      </motion.div>
+    );
+  };
 
   return (
-    <section
-      ref={containerRef}
-      className="relative py-16 sm:py-20 pb-20"
-    >
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto">
+    <section className="relative py-16 sm:py-20 pb-20">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
           <p className="text-xs font-semibold uppercase tracking-wider text-electric-500">
             Platform Capabilities
           </p>
@@ -141,219 +115,88 @@ export default function FeaturesZigzag() {
           </h2>
         </div>
 
-        {/* DESKTOP & TABLET: Serpentine Roadmap with Circles Mathematically Centered on the Line */}
-        <div className="hidden sm:block relative mt-14 mx-auto max-w-[900px]">
-          <div className="relative w-full" style={{ aspectRatio: `${VIEW_W} / ${VIEW_H}` }}>
-            {/* Progressive Navy-Blue Roadmap Line (sits centered behind every circle) */}
-            <svg
-              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              className="absolute inset-0 w-full h-full pointer-events-none z-0"
-              fill="none"
-              aria-hidden="true"
-            >
-              {/* Faint slim base track */}
-              <path
-                d={SERPENTINE_PATH}
-                stroke="#E2E8F0"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+        {/* DESKTOP & TABLET: Clean 2-Row Connected Road Track with Traveling EV */}
+        <div className="hidden md:block relative pr-24 lg:pr-32 pl-12 lg:pl-20">
+          {/* Connecting Road SVG behind cards */}
+          <svg
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            preserveAspectRatio="xMidYMid meet"
+            className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
+            fill="none"
+            aria-hidden="true"
+          >
+            {/* Outer subtle slate road lane */}
+            <path
+              d={ROAD_PATH}
+              stroke="#CBD5E1"
+              strokeWidth="12"
+              strokeOpacity="0.55"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Inner emerald centerline drawn smoothly */}
+            <motion.path
+              d={ROAD_PATH}
+              stroke="#10B981"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 2.2, ease: 'easeInOut' }}
+            />
 
-              {/* Self-drawing slim navy-blue roadmap path */}
-              <motion.path
-                d={SERPENTINE_PATH}
-                stroke="#0F213D"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
-                animate={inView || reduce ? { pathLength: 1 } : { pathLength: 0 }}
-                transition={{ duration: DRAW_DURATION, ease: 'linear' }}
-              />
+            {/* Animated miniature white EV delivery van riding the road track */}
+            {!reduce && (
+              <g>
+                <animateMotion
+                  dur={`${CYCLE_SEC}s`}
+                  repeatCount="indefinite"
+                  rotate="auto"
+                  path={ROAD_PATH}
+                />
+                {/* Crisp tiny white EV van silhouette (centered on road) */}
+                <g transform="translate(-22, -13)">
+                  <rect x="0" y="3" width="38" height="19" rx="4" fill="#FFFFFF" stroke="#0F213D" strokeWidth="1.8" />
+                  <path d="M29 3 L37 3 Q42 3 44 11 L44 22 L29 22 Z" fill="#FFFFFF" stroke="#0F213D" strokeWidth="1.8" />
+                  <path d="M32 6.5 L38 6.5 L41 12 L32 12 Z" fill="#CBDDF0" stroke="#0F213D" strokeWidth="1" />
+                  <polygon points="15,8 11.5,13.5 14.5,13.5 13.5,18 18,12 15,12" fill="#10B981" />
+                  <circle cx="9.5" cy="22" r="3.6" fill="#0F213D" />
+                  <circle cx="9.5" cy="22" r="1.4" fill="#E2E8F0" />
+                  <circle cx="34.5" cy="22" r="3.6" fill="#0F213D" />
+                  <circle cx="34.5" cy="22" r="1.4" fill="#E2E8F0" />
+                </g>
+              </g>
+            )}
+          </svg>
 
-              {/* Subtle emerald traveling dot along the exact path once line reveal completes */}
-              {!reduce && cycleStarted && (
-                <>
-                  <circle r="9" fill="#10B981" opacity="0.22">
-                    <animateMotion dur="5.8s" repeatCount="indefinite" path={SERPENTINE_PATH} />
-                  </circle>
-                  <circle r="4.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.8">
-                    <animateMotion dur="5.8s" repeatCount="indefinite" path={SERPENTINE_PATH} />
-                  </circle>
-                </>
-              )}
-            </svg>
+          {/* 2-Row × 3-Column Card Grid */}
+          <div className="relative z-10 space-y-6 py-4">
+            {/* Row 1: 01 → 02 → 03 */}
+            <div className="grid grid-cols-3 gap-6 lg:gap-10">
+              {TOP_ROW.map(renderCard)}
+            </div>
 
-            {/* Circular Milestone Nodes — Static outer wrapper locks exact center onto the SVG line! */}
-            {POINTS.map((point, idx) => {
-              const Icon = point.icon;
-              const isActive = !reduce && cycleStarted && activeIdx === idx;
-              const leftPct = (point.x / VIEW_W) * 100;
-              const topPct = (point.y / VIEW_H) * 100;
-              const d = reduce ? 0 : point.delay;
-
-              return (
-                <div
-                  key={point.id}
-                  className="absolute z-10 pointer-events-auto"
-                  style={{
-                    left: `${leftPct}%`,
-                    top: `${topPct}%`,
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                >
-                  {/* Animated Circle (centered strictly inside the static wrapper) */}
-                  <motion.div
-                    initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                    animate={inView || reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                    transition={{
-                      delay: d,
-                      duration: 0.42,
-                      type: 'spring',
-                      stiffness: 240,
-                      damping: 20,
-                    }}
-                    className="relative group"
-                  >
-                    {/* Subtle colored glowing ring when active */}
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -inset-2 rounded-full transition-all duration-500 pointer-events-none"
-                        style={{
-                          backgroundColor: point.ring,
-                          boxShadow: `0 0 0 2px ${point.color}55`,
-                        }}
-                      />
-                    )}
-
-                    {/* Consistent circle with vibrant colorful vector icon */}
-                    <div
-                      className="relative h-[68px] w-[68px] md:h-[74px] md:w-[74px] rounded-full border-2 flex items-center justify-center transition-all duration-300 cursor-default shadow-sm"
-                      style={{
-                        backgroundColor: isActive ? point.color : point.bgSoft,
-                        borderColor: point.color,
-                        color: isActive ? '#FFFFFF' : point.color,
-                        boxShadow: isActive ? `0 8px 20px -4px ${point.ring}` : undefined,
-                      }}
-                    >
-                      {/* Icon fades in right after circle appears */}
-                      <motion.div
-                        initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.8 }}
-                        animate={
-                          inView || reduce
-                            ? { opacity: 1, scale: 1 }
-                            : { opacity: 0, scale: 0.8 }
-                        }
-                        transition={{ delay: d + 0.16, duration: 0.3 }}
-                        className="flex items-center justify-center"
-                      >
-                        <Icon className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2} />
-                      </motion.div>
-                    </div>
-
-                    {/* Milestone Number Badge — colored to match each icon */}
-                    <motion.span
-                      initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                      animate={
-                        inView || reduce
-                          ? { opacity: 1, scale: 1 }
-                          : { opacity: 0, scale: 0 }
-                      }
-                      transition={{
-                        delay: d + 0.24,
-                        duration: 0.28,
-                        type: 'spring',
-                        stiffness: 320,
-                        damping: 18,
-                      }}
-                      className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm text-white transition-colors duration-300"
-                      style={{ backgroundColor: point.color }}
-                    >
-                      {point.id}
-                    </motion.span>
-                  </motion.div>
-
-                  {/* Milestone Title — static wrapper keeps label dead-centered under circle */}
-                  <div
-                    className="absolute left-1/2 top-full mt-3 w-44 md:w-52 text-center pointer-events-none"
-                    style={{ transform: 'translateX(-50%)' }}
-                  >
-                    <motion.span
-                      initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-                      animate={
-                        inView || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
-                      }
-                      transition={{ delay: d + 0.3, duration: 0.35 }}
-                      className={`block text-xs md:text-[13px] font-display font-semibold leading-snug transition-colors duration-300 ${
-                        isActive ? 'text-electric-500' : 'text-navy-900'
-                      }`}
-                    >
-                      {point.title}
-                    </motion.span>
-                  </div>
-                </div>
-              );
-            })}
+            {/* Row 2: 06 ← 05 ← 04 (visually right-to-left following the U-turn road!) */}
+            <div className="grid grid-cols-3 gap-6 lg:gap-10">
+              {[...BOTTOM_ROW].reverse().map(renderCard)}
+            </div>
           </div>
         </div>
 
-        {/* MOBILE (<640px): Clean Vertical Centered Roadmap */}
-        <div className="sm:hidden relative mt-10 max-w-sm mx-auto">
-          <div className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[2px] bg-slate-200 rounded-full" />
+        {/* MOBILE (<768px): Clean Vertical Connected Card Stack */}
+        <div className="md:hidden relative max-w-sm mx-auto">
+          <div className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-2 bg-slate-200/70 rounded-full" />
           <motion.div
-            className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[2px] bg-electric-500 origin-top rounded-full"
+            className="absolute left-1/2 -translate-x-1/2 top-4 bottom-4 w-0.5 bg-emerald-500 origin-top rounded-full"
             initial={reduce ? { scaleY: 1 } : { scaleY: 0 }}
-            animate={inView || reduce ? { scaleY: 1 } : { scaleY: 0 }}
-            transition={{ duration: 1.8, ease: 'linear' }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 1.5, ease: 'easeInOut' }}
           />
-
-          <div className="space-y-8 relative">
-            {POINTS.map((point, idx) => {
-              const Icon = point.icon;
-              const isLeft = idx % 2 === 0;
-              const isActive = !reduce && cycleStarted && activeIdx === idx;
-              const d = reduce ? 0 : idx * 0.2;
-
-              return (
-                <div
-                  key={point.id}
-                  className={`flex items-center gap-3.5 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}
-                >
-                  <motion.div
-                    initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                    animate={inView || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-                    transition={{ delay: d + 0.18, duration: 0.3 }}
-                    className={`flex-1 flex flex-col ${isLeft ? 'items-end text-right' : 'items-start text-left'}`}
-                  >
-                    <span className="text-[10px] font-bold" style={{ color: point.color }}>
-                      {point.id}
-                    </span>
-                    <span className="text-xs font-display font-semibold text-navy-900 leading-snug">
-                      {point.title}
-                    </span>
-                  </motion.div>
-
-                  <motion.div
-                    initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                    animate={inView || reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-                    transition={{ delay: d, duration: 0.35, type: 'spring', stiffness: 220, damping: 18 }}
-                    className="relative z-10 h-14 w-14 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm"
-                    style={{
-                      backgroundColor: isActive ? point.color : point.bgSoft,
-                      borderColor: point.color,
-                      color: isActive ? '#FFFFFF' : point.color,
-                      boxShadow: isActive ? `0 0 0 4px ${point.ring}` : undefined,
-                    }}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={2} />
-                  </motion.div>
-
-                  <div className="flex-1" />
-                </div>
-              );
-            })}
+          <div className="relative z-10 space-y-4">
+            {[...TOP_ROW, ...BOTTOM_ROW].map(renderCard)}
           </div>
         </div>
       </div>
