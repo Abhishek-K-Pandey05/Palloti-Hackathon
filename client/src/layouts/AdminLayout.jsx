@@ -7,7 +7,6 @@ import {
   MapPin,
   BatteryCharging,
   Zap,
-  BarChart3,
   Bell,
   Settings,
   LogOut,
@@ -25,7 +24,6 @@ const NAV_ITEMS = [
   { to: '/admin/track-route', label: 'Track & Optimize', icon: MapPin },
   { to: '/admin/battery-health', label: 'Battery Health', icon: BatteryCharging },
   { to: '/admin/charging-stations', label: 'Charging Stations', icon: Zap },
-  { to: '/admin/analytics', label: 'Analytics & Reports', icon: BarChart3 },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];

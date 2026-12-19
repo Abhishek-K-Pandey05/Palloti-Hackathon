@@ -14,7 +14,6 @@ import DeliveryManagementPage from './pages/admin/DeliveryManagementPage';
 import TrackAndRoutePage from './pages/admin/TrackAndRoutePage';
 import BatteryHealthPage from './pages/admin/BatteryHealthPage';
 import ChargingStationsPage from './pages/admin/ChargingStationsPage';
-import AnalyticsReportsPage from './pages/admin/AnalyticsReportsPage';
 import NotificationsPage from './pages/admin/NotificationsPage';
 import SettingsPage from './pages/admin/SettingsPage';
 
@@ -74,7 +73,6 @@ export default function App() {
         <Route path="route-optimization" element={<Navigate to="/admin/track-route?tab=route" replace />} />
         <Route path="battery-health" element={<BatteryHealthPage />} />
         <Route path="charging-stations" element={<ChargingStationsPage />} />
-        <Route path="analytics" element={<AnalyticsReportsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

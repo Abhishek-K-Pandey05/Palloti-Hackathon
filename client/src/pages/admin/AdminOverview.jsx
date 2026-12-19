@@ -7,7 +7,6 @@ import {
   Zap,
   Wrench,
   Activity,
-  ArrowRight,
   Clock,
   BatteryCharging,
   AlertTriangle,
@@ -125,12 +124,6 @@ export default function AdminOverview() {
                 Consumption vs. regenerative energy recovery (kWh)
               </p>
             </div>
-            <Link
-              to="/admin/analytics"
-              className="text-xs font-semibold text-skyaccent-600 hover:underline inline-flex items-center gap-1"
-            >
-              Full Report <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
