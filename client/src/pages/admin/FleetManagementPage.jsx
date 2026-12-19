@@ -11,7 +11,6 @@ export default function FleetManagementPage() {
     plateNumber: '',
     model: 'Tata Ace EV',
     driverName: '',
-    driverAge: '29',
     purchaseYear: String(new Date().getFullYear()),
     batteryOriginal: true,
     batteryPurchaseDate: '',
@@ -30,7 +29,6 @@ export default function FleetManagementPage() {
       method: 'POST',
       body: JSON.stringify({
         ...form,
-        driverAge: Number(form.driverAge),
         purchaseYear: Number(form.purchaseYear),
         batteryCapacityKwh: Number(form.batteryCapacityKwh || 42),
       }),
@@ -43,7 +41,6 @@ export default function FleetManagementPage() {
       plateNumber: '',
       model: 'Tata Ace EV',
       driverName: '',
-      driverAge: '29',
       purchaseYear: String(new Date().getFullYear()),
       batteryOriginal: true,
       batteryPurchaseDate: '',
@@ -115,7 +112,7 @@ export default function FleetManagementPage() {
                   </td>
                   <td className="px-5 py-3.5">
                     <p className="font-medium text-slate-800">
-                      {v.driverName} <span className="text-xs text-slate-400">(Age {v.driverAge})</span>
+                      {v.driverName}
                     </p>
                     <p className="text-xs font-mono text-slate-500">{v.driverId}</p>
                   </td>
@@ -201,18 +198,6 @@ export default function FleetManagementPage() {
                     required
                     value={form.driverName}
                     onChange={(e) => setForm({ ...form, driverName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Driver Age *</label>
-                  <input
-                    required
-                    type="number"
-                    min="18"
-                    max="75"
-                    value={form.driverAge}
-                    onChange={(e) => setForm({ ...form, driverAge: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                   />
                 </div>

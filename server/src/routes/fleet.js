@@ -128,15 +128,14 @@ router.post('/vehicles', requireRole('admin'), async (req, res) => {
     plateNumber,
     model,
     driverName,
-    driverAge,
     purchaseYear,
     batteryOriginal = true,
     batteryPurchaseDate,
     batteryCapacityKwh = 42,
   } = req.body || {};
 
-  if (!plateNumber?.trim() || !driverName?.trim() || !driverAge || !purchaseYear) {
-    return res.status(400).json({ error: 'Plate number, driver name, driver age, and purchase year are required.' });
+  if (!plateNumber?.trim() || !driverName?.trim() || !purchaseYear) {
+    return res.status(400).json({ error: 'Plate number, driver name, and purchase year are required.' });
   }
 
   const db = getDb();
@@ -153,7 +152,6 @@ router.post('/vehicles', requireRole('admin'), async (req, res) => {
     model: model?.trim() || 'Electric Cargo Van',
     driverId,
     driverName: driverName.trim(),
-    driverAge: Number(driverAge),
     purchaseYear: Number(purchaseYear),
     batteryOriginal: isOrig,
     batteryPurchaseDate: isOrig ? `${purchaseYear}-02-01` : batteryPurchaseDate || `${purchaseYear}-02-01`,
@@ -178,7 +176,6 @@ router.post('/vehicles', requireRole('admin'), async (req, res) => {
     companyId: req.user.companyId,
     driverId,
     name: driverName.trim(),
-    age: Number(driverAge),
     mobile: `98222${String(10000 + driverNum).slice(-5)}`,
     email: `${driverId.toLowerCase()}@evfleet.com`,
     vehicleId: vehId,
@@ -213,7 +210,6 @@ router.put('/vehicles/:id', requireRole('admin'), async (req, res) => {
     'plateNumber',
     'model',
     'driverName',
-    'driverAge',
     'purchaseYear',
     'batteryOriginal',
     'batteryPurchaseDate',

@@ -73,8 +73,8 @@ router.post('/register-company', async (req, res) => {
 
   for (let i = 0; i < vehicles.length; i += 1) {
     const v = vehicles[i];
-    if (!v.plateNumber?.trim() || !v.driverName?.trim() || !v.driverAge || !v.purchaseYear) {
-      return res.status(400).json({ error: `Vehicle ${i + 1}: Plate number, driver name, age, and purchase year are required.` });
+    if (!v.plateNumber?.trim() || !v.driverName?.trim() || !v.purchaseYear) {
+      return res.status(400).json({ error: `Vehicle ${i + 1}: Plate number, driver name, and purchase year are required.` });
     }
     if (v.batteryOriginal === false) {
       if (!v.batteryPurchaseDate || !v.batteryCapacityKwh || Number(v.batteryCapacityKwh) <= 0) {
@@ -151,7 +151,6 @@ router.post('/register-company', async (req, res) => {
       model: raw.model?.trim() || 'Electric Cargo Van',
       driverId,
       driverName: raw.driverName.trim(),
-      driverAge: Number(raw.driverAge),
       purchaseYear: Number(raw.purchaseYear),
       batteryOriginal: isOriginal,
       batteryPurchaseDate: isOriginal
@@ -182,7 +181,6 @@ router.post('/register-company', async (req, res) => {
       companyId,
       driverId,
       name: raw.driverName.trim(),
-      age: Number(raw.driverAge),
       mobile: `98000${String(10000 + baseDriverNum + i).slice(-5)}`,
       email: `${driverId.toLowerCase()}@${companyName.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'fleet'}.com`,
       vehicleId: vehId,

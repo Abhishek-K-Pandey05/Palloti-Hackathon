@@ -22,7 +22,6 @@ const DRAFT_KEY = 'ev_fleet_registration_draft_v1';
 const createEmptyVehicle = () => ({
   plateNumber: '',
   driverName: '',
-  driverAge: '',
   purchaseYear: String(new Date().getFullYear()),
   batteryOriginal: true,
   batteryPurchaseDate: '',
@@ -110,8 +109,6 @@ export default function RegisterCompanyPage() {
     vehicles.forEach((v, idx) => {
       if (!v.plateNumber.trim()) errs[`v_${idx}_plate`] = 'Plate number is required.';
       if (!v.driverName.trim()) errs[`v_${idx}_driver`] = 'Driver name is required.';
-      const age = Number(v.driverAge);
-      if (!age || age < 18 || age > 75) errs[`v_${idx}_age`] = 'Age must be between 18 and 75.';
       const yr = Number(v.purchaseYear);
       if (!yr || yr < 2010 || yr > new Date().getFullYear() + 1) {
         errs[`v_${idx}_year`] = 'Enter a valid purchase year.';
@@ -189,7 +186,6 @@ export default function RegisterCompanyPage() {
         password: adminPassword.trim() || undefined,
         vehicles: vehicles.map((v) => ({
           ...v,
-          driverAge: Number(v.driverAge),
           purchaseYear: Number(v.purchaseYear),
           batteryCapacityKwh: v.batteryOriginal ? 42 : Number(v.batteryCapacityKwh),
         })),
@@ -265,7 +261,6 @@ export default function RegisterCompanyPage() {
     (v) =>
       v.plateNumber.trim() &&
       v.driverName.trim() &&
-      v.driverAge &&
       v.purchaseYear &&
       (v.batteryOriginal || (v.batteryPurchaseDate && Number(v.batteryCapacityKwh) > 0))
   ).length;
@@ -571,31 +566,10 @@ export default function RegisterCompanyPage() {
                     )}
                   </div>
 
-                  {/* 3. Driver Age */}
-                  <div>
+                  {/* 3. Vehicle Purchase Year */}
+                  <div className="sm:col-span-2 sm:max-w-sm">
                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                      3. Driver Age <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="18"
-                      max="75"
-                      value={v.driverAge}
-                      onChange={(e) => updateVehicle(idx, 'driverAge', e.target.value)}
-                      placeholder="e.g., 28"
-                      className={`w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 ${
-                        errors[`v_${idx}_age`] ? 'border-red-400' : 'border-slate-300 focus:border-electric-500'
-                      }`}
-                    />
-                    {errors[`v_${idx}_age`] && (
-                      <p className="mt-1 text-xs text-red-600">{errors[`v_${idx}_age`]}</p>
-                    )}
-                  </div>
-
-                  {/* 4. Vehicle Purchase Year */}
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                      4. Vehicle Purchase Year <span className="text-red-500">*</span>
+                      3. Vehicle Purchase Year <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="number"
@@ -613,10 +587,10 @@ export default function RegisterCompanyPage() {
                     )}
                   </div>
 
-                  {/* 5. Is the Battery Original? */}
+                  {/* 4. Is the Battery Original? */}
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-2">
-                      5. Is the Battery Original? <span className="text-red-500">*</span>
+                      4. Is the Battery Original? <span className="text-red-500">*</span>
                     </label>
                     <div className="flex items-center gap-3">
                       <button
@@ -794,7 +768,7 @@ export default function RegisterCompanyPage() {
                           {v.plateNumber}
                         </td>
                         <td className="px-4 py-3 text-slate-700">
-                          {v.driverName} <span className="text-xs text-slate-400">(Age {v.driverAge})</span>
+                          {v.driverName}
                         </td>
                         <td className="px-4 py-3 text-slate-700">{v.purchaseYear}</td>
                         <td className="px-4 py-3 text-slate-700">
