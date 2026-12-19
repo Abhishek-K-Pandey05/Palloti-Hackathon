@@ -9,13 +9,11 @@ import RegisterCompanyPage from './pages/RegisterCompanyPage';
 
 import AdminLayout from './layouts/AdminLayout';
 import AdminOverview from './pages/admin/AdminOverview';
-import AllotVehiclePage from './pages/admin/AllotVehiclePage';
+import FleetAndAllocationPage from './pages/admin/FleetAndAllocationPage';
 import DeliveryManagementPage from './pages/admin/DeliveryManagementPage';
-import TrackLocationPage from './pages/admin/TrackLocationPage';
+import TrackAndRoutePage from './pages/admin/TrackAndRoutePage';
 import BatteryHealthPage from './pages/admin/BatteryHealthPage';
 import ChargingStationsPage from './pages/admin/ChargingStationsPage';
-import RouteOptimizationPage from './pages/admin/RouteOptimizationPage';
-import FleetManagementPage from './pages/admin/FleetManagementPage';
 import AnalyticsReportsPage from './pages/admin/AnalyticsReportsPage';
 import NotificationsPage from './pages/admin/NotificationsPage';
 import SettingsPage from './pages/admin/SettingsPage';
@@ -68,13 +66,14 @@ export default function App() {
         }
       >
         <Route index element={<AdminOverview />} />
-        <Route path="allot-vehicle" element={<AllotVehiclePage />} />
+        <Route path="fleet" element={<FleetAndAllocationPage />} />
+        <Route path="allot-vehicle" element={<Navigate to="/admin/fleet?tab=allot" replace />} />
         <Route path="deliveries" element={<DeliveryManagementPage />} />
-        <Route path="track-location" element={<TrackLocationPage />} />
+        <Route path="track-route" element={<TrackAndRoutePage />} />
+        <Route path="track-location" element={<Navigate to="/admin/track-route?tab=track" replace />} />
+        <Route path="route-optimization" element={<Navigate to="/admin/track-route?tab=route" replace />} />
         <Route path="battery-health" element={<BatteryHealthPage />} />
         <Route path="charging-stations" element={<ChargingStationsPage />} />
-        <Route path="route-optimization" element={<RouteOptimizationPage />} />
-        <Route path="fleet" element={<FleetManagementPage />} />
         <Route path="analytics" element={<AnalyticsReportsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings" element={<SettingsPage />} />

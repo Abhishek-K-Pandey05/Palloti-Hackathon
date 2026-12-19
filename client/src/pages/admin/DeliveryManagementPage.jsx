@@ -51,7 +51,7 @@ export default function DeliveryManagementPage() {
         </div>
 
         <Link
-          to="/admin/allot-vehicle"
+          to="/admin/fleet?tab=allot"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold shadow-sm"
         >
           <Plus className="h-4 w-4" />

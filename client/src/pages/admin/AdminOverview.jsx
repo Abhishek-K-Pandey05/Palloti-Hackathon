@@ -308,7 +308,7 @@ export default function AdminOverview() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display font-semibold text-navy-900 text-base">Recent Activities</h2>
           <Link
-            to="/admin/allot-vehicle"
+            to="/admin/fleet?tab=allot"
             className="px-3.5 py-1.5 rounded-xl bg-electric-500 text-white text-xs font-semibold hover:bg-electric-600 transition-colors"
           >
             + Allot Vehicle
