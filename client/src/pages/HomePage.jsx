@@ -166,12 +166,12 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section — Bright Light & Dark Blue Theme */}
-      <section className="relative bg-gradient-to-br from-white via-slate-50/70 to-blue-50/70 text-navy-900 border-b border-slate-200/80 overflow-hidden">
+      {/* Hero Section — Bright Light & #0F213D Theme */}
+      <section className="relative bg-gradient-to-br from-white via-slate-50/70 to-electric-50/80 text-navy-900 border-b border-slate-200/80 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-medium mb-5">
-              <Zap className="h-3.5 w-3.5 text-blue-900" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-50 border border-electric-100 text-electric-500 text-xs font-medium mb-5">
+              <Zap className="h-3.5 w-3.5 text-electric-500" />
               Enterprise EV Logistics Platform
             </div>
 
@@ -195,13 +195,13 @@ export default function HomePage() {
               </Link>
               <Link
                 to="/login?role=admin"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-900 font-semibold text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-electric-50 border border-electric-100 text-electric-500 font-semibold text-sm transition-colors shadow-sm"
               >
                 Company Login
               </Link>
               <Link
                 to="/login?role=driver"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-electric-50 hover:bg-electric-100 border border-electric-100 text-electric-500 font-semibold text-sm transition-colors"
               >
                 Delivery Partner Login
               </Link>
@@ -257,7 +257,7 @@ export default function HomePage() {
                 key={title}
                 className="group rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white p-6 transition-all hover:shadow-md hover:border-slate-300"
               >
-                <div className="h-11 w-11 rounded-xl bg-blue-50 border border-blue-100 text-electric-500 flex items-center justify-center mb-4 group-hover:bg-electric-500 group-hover:text-white group-hover:border-electric-500 transition-colors">
+                <div className="h-11 w-11 rounded-xl bg-electric-50 border border-electric-100 text-electric-500 flex items-center justify-center mb-4 group-hover:bg-electric-500 group-hover:text-white group-hover:border-electric-500 transition-colors">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="font-display font-semibold text-navy-900 text-base">{title}</h3>
@@ -271,7 +271,7 @@ export default function HomePage() {
       {/* Download Mobile Application Section */}
       <section className="py-20 bg-slate-50 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-blue-50/80 via-white to-sky-50/85 border border-slate-200 rounded-3xl p-8 sm:p-12 lg:p-14 text-navy-900 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-hidden shadow-sm">
+          <div className="bg-gradient-to-br from-electric-50/90 via-white to-sky-50/85 border border-slate-200 rounded-3xl p-8 sm:p-12 lg:p-14 text-navy-900 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-hidden shadow-sm">
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100/80 border border-sky-200 text-skyaccent-700 text-xs font-medium mb-4">
                 <Smartphone className="h-3.5 w-3.5" />
@@ -296,7 +296,7 @@ export default function HomePage() {
                     <path d="M3.609 1.814 13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" />
                   </svg>
                   <div className="text-left leading-tight">
-                    <p className="text-[10px] uppercase tracking-wide text-blue-200 font-medium">Get it on</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-300 font-medium">Get it on</p>
                     <p className="text-sm font-semibold">Google Play</p>
                   </div>
                 </Link>
@@ -332,7 +332,7 @@ export default function HomePage() {
             <div className="lg:col-span-5 flex justify-center">
               <div className="w-[270px] rounded-[2.5rem] bg-white p-3 border-[6px] border-slate-200 shadow-xl">
                 <div className="bg-slate-50 rounded-[1.85rem] overflow-hidden text-navy-900 border border-slate-200/70">
-                  <div className="bg-gradient-to-br from-blue-50 to-sky-50 text-navy-900 px-4 pt-4 pb-5 border-b border-slate-200/70">
+                  <div className="bg-gradient-to-br from-electric-50 to-sky-50 text-navy-900 px-4 pt-4 pb-5 border-b border-slate-200/70">
                     <div className="flex items-center justify-between text-[10px] text-slate-500 mb-3">
                       <span>9:41</span>
                       <span className="h-1 w-12 rounded-full bg-slate-300" />
@@ -387,12 +387,12 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-2.5 flex items-center justify-between">
+                    <div className="bg-electric-50 border border-electric-100 rounded-xl p-2.5 flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] font-semibold text-blue-900">Nearest Fast Charger</p>
-                        <p className="text-[10px] text-blue-700">Wardha Rd Hub · 120 kW</p>
+                        <p className="text-[10px] font-semibold text-electric-500">Nearest Fast Charger</p>
+                        <p className="text-[10px] text-slate-600">Wardha Rd Hub · 120 kW</p>
                       </div>
-                      <Zap className="h-4 w-4 text-blue-800" />
+                      <Zap className="h-4 w-4 text-electric-500" />
                     </div>
                   </div>
 
