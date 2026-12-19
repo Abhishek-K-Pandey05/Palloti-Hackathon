@@ -37,17 +37,6 @@ export default function LoginPage() {
     setPassword('');
   };
 
-  const fillDemo = () => {
-    setError('');
-    if (role === 'admin') {
-      setIdentifier('admin@evfleet.com');
-      setPassword('admin123');
-    } else {
-      setIdentifier('DRV-101');
-      setPassword('driver123');
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -278,23 +267,6 @@ export default function LoginPage() {
                     : 'Login as Delivery Partner'}
               </button>
             </form>
-
-            {/* Demo Quick Fill */}
-            <div className="mt-6 p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-3">
-              <div className="text-xs text-blue-950">
-                <p className="font-semibold">Demo {role === 'admin' ? 'Admin' : 'Driver'} Credentials</p>
-                <p className="mt-0.5 text-blue-800 font-mono">
-                  {role === 'admin' ? 'admin@evfleet.com / admin123' : 'DRV-101 / driver123'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={fillDemo}
-                className="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-900 text-xs font-semibold hover:bg-blue-50 shrink-0"
-              >
-                Use Demo
-              </button>
-            </div>
           </div>
         </div>
       </main>
