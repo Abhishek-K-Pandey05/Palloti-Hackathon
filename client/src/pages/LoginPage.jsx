@@ -109,38 +109,38 @@ export default function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          {/* Left Panel */}
-          <div className="lg:col-span-5 bg-navy-900 text-white p-8 sm:p-10 flex flex-col justify-between">
+          {/* Left Panel — Light Mint/Sky Theme */}
+          <div className="lg:col-span-5 bg-gradient-to-br from-emerald-50/90 via-white to-sky-50/90 border-b lg:border-b-0 lg:border-r border-slate-200 text-navy-900 p-8 sm:p-10 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-electric-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-electric-600">
                 Role-Based Access
               </p>
-              <h1 className="mt-3 text-2xl sm:text-3xl font-display font-semibold leading-tight">
+              <h1 className="mt-3 text-2xl sm:text-3xl font-display font-semibold leading-tight text-navy-900">
                 Sign in to EV Fleet Optimizer
               </h1>
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
                 Separate workspaces tailored for fleet administrators and on-road delivery partners.
               </p>
 
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-electric-500/15 text-electric-400 flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-emerald-100 text-electric-700 flex items-center justify-center shrink-0">
                     <Shield className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">Logistics Admin</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-sm font-semibold text-navy-900">Logistics Admin</p>
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Fleet allocation, tracking map, battery diagnostics, charging hubs, and reports.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-skyaccent-500/15 text-skyaccent-400 flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-sky-100 text-skyaccent-700 flex items-center justify-center shrink-0">
                     <Truck className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">Delivery Partner</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-sm font-semibold text-navy-900">Delivery Partner</p>
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Mobile-first deliveries, navigation, charging finder, battery view, and alerts.
                     </p>
                   </div>
@@ -148,9 +148,9 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-10 pt-6 border-t border-white/10 text-xs text-slate-400">
+            <div className="mt-10 pt-6 border-t border-slate-200 text-xs text-slate-600">
               New logistics operator?{' '}
-              <Link to="/register" className="text-electric-400 font-semibold hover:underline">
+              <Link to="/register" className="text-electric-600 font-semibold hover:underline">
                 Register your company
               </Link>
             </div>
@@ -269,7 +269,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white font-semibold text-sm transition-colors shadow-sm"
+                className="w-full py-3 rounded-xl bg-electric-500 hover:bg-electric-600 disabled:opacity-60 text-white font-semibold text-sm transition-colors shadow-sm"
               >
                 {loading
                   ? 'Signing in...'
@@ -338,7 +338,7 @@ export default function LoginPage() {
               )}
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800"
+                className="w-full py-2.5 rounded-xl bg-electric-500 text-white text-sm font-semibold hover:bg-electric-600"
               >
                 Send Reset Instructions
               </button>

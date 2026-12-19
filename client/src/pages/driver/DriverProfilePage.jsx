@@ -28,7 +28,7 @@ export default function DriverProfilePage() {
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-center">
-        <div className="h-16 w-16 rounded-full bg-navy-900 text-electric-400 flex items-center justify-center text-2xl font-display font-bold mx-auto">
+        <div className="h-16 w-16 rounded-full bg-emerald-100 border border-emerald-200 text-electric-700 flex items-center justify-center text-2xl font-display font-bold mx-auto">
           {(driver.name || 'D').slice(0, 1).toUpperCase()}
         </div>
         <h1 className="mt-3 text-lg font-display font-semibold text-navy-900">{driver.name}</h1>

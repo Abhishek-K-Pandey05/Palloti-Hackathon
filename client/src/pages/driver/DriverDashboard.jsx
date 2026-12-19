@@ -33,23 +33,23 @@ export default function DriverDashboard() {
 
   return (
     <div className="space-y-4">
-      {/* Driver Hero Card */}
-      <div className="bg-navy-900 text-white rounded-2xl p-5 shadow-sm">
+      {/* Driver Hero Card — Light Theme */}
+      <div className="bg-gradient-to-br from-white via-emerald-50/55 to-sky-50/65 border border-slate-200 text-navy-900 rounded-2xl p-5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs text-slate-400">Delivery Partner</p>
-            <h1 className="text-xl font-display font-semibold mt-0.5">{driver.name}</h1>
-            <p className="text-xs text-slate-300 font-mono mt-0.5">
+            <p className="text-xs text-slate-500">Delivery Partner</p>
+            <h1 className="text-xl font-display font-semibold mt-0.5 text-navy-900">{driver.name}</h1>
+            <p className="text-xs text-slate-600 font-mono mt-0.5">
               {driver.driverId} · {vehicle?.plateNumber || 'Unassigned'}
             </p>
           </div>
           <Link
             to="/driver/alerts"
-            className="relative p-2 rounded-xl bg-white/10 hover:bg-white/15"
+            className="relative p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-navy-900"
           >
-            <Bell className="h-4 w-4 text-white" />
+            <Bell className="h-4 w-4" />
             {stats.unreadNotifications > 0 && (
-              <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-electric-500 text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-electric-500 text-white text-[10px] font-bold flex items-center justify-center">
                 {stats.unreadNotifications}
               </span>
             )}
@@ -57,34 +57,34 @@ export default function DriverDashboard() {
         </div>
 
         {vehicle && (
-          <div className="mt-4 bg-white/10 rounded-xl p-3.5">
+          <div className="mt-4 bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-sm">
             <div className="flex items-center justify-between text-xs mb-2">
-              <span className="inline-flex items-center gap-1.5 text-slate-200">
-                <BatteryCharging className="h-4 w-4 text-electric-400" />
+              <span className="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+                <BatteryCharging className="h-4 w-4 text-electric-600" />
                 Current Battery
               </span>
               <StatusBadge status={vehicle.status} />
             </div>
             <div className="flex items-end justify-between gap-4">
               <div className="flex-1">
-                <div className="h-2.5 bg-white/20 rounded-full overflow-hidden">
+                <div className="h-2.5 bg-slate-200 rounded-full overflow-hidden">
                   <div
                     className={`h-2.5 rounded-full ${
                       vehicle.batteryPercent >= 60
-                        ? 'bg-electric-400'
+                        ? 'bg-electric-500'
                         : vehicle.batteryPercent >= 30
-                          ? 'bg-amber-400'
-                          : 'bg-red-400'
+                          ? 'bg-amber-500'
+                          : 'bg-red-500'
                     }`}
                     style={{ width: `${vehicle.batteryPercent}%` }}
                   />
                 </div>
               </div>
-              <span className="text-2xl font-display font-bold leading-none">
+              <span className="text-2xl font-display font-bold leading-none text-navy-900">
                 {vehicle.batteryPercent}%
               </span>
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-300">
+            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
               <span>Est. range: {vehicle.estimatedRangeKm} km</span>
               <span>Health: {vehicle.batteryHealth}% SoH</span>
             </div>

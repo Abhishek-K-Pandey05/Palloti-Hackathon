@@ -332,7 +332,7 @@ export default function RegisterCompanyPage() {
                       isDone
                         ? 'bg-electric-500 border-electric-500 text-white'
                         : isCurrent
-                          ? 'bg-navy-900 border-navy-900 text-white shadow-sm'
+                          ? 'bg-skyaccent-500 border-skyaccent-500 text-white shadow-sm'
                           : 'bg-white border-slate-300 text-slate-400'
                     }`}
                   >
@@ -450,7 +450,7 @@ export default function RegisterCompanyPage() {
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold transition-colors"
               >
                 Next
                 <ArrowRight className="h-4 w-4" />
@@ -509,7 +509,7 @@ export default function RegisterCompanyPage() {
               >
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-navy-900 text-electric-400 flex items-center justify-center font-display font-semibold text-sm">
+                    <div className="h-9 w-9 rounded-xl bg-emerald-50 border border-emerald-200 text-electric-700 flex items-center justify-center font-display font-semibold text-sm">
                       {idx + 1}
                     </div>
                     <div>
@@ -710,7 +710,7 @@ export default function RegisterCompanyPage() {
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold transition-colors"
               >
                 Next: Review
                 <ArrowRight className="h-4 w-4" />

@@ -283,7 +283,7 @@ export default function FleetManagementPage() {
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800"
+                className="w-full py-2.5 rounded-xl bg-electric-500 text-white text-sm font-semibold hover:bg-electric-600"
               >
                 Save Vehicle &amp; Create Driver Account
               </button>

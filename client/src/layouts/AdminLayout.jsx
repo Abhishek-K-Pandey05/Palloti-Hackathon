@@ -50,20 +50,20 @@ export default function AdminLayout() {
   };
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-navy-900 text-slate-300">
-      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
-        <BrandLogo dark size="sm" />
+    <div className="flex flex-col h-full bg-white text-slate-700 border-r border-slate-200">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/80">
+        <BrandLogo size="sm" />
         <button
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="px-4 py-3 border-b border-white/10">
+      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
-        <p className="text-sm font-semibold text-white truncate mt-0.5">
+        <p className="text-sm font-semibold text-navy-900 truncate mt-0.5">
           {company?.name || 'EV Logistics Fleet'}
         </p>
       </div>
@@ -78,8 +78,8 @@ export default function AdminLayout() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-electric-500 text-white shadow-sm'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  ? 'bg-emerald-50 text-electric-700 border border-emerald-200/80'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900 border border-transparent'
               }`
             }
           >
@@ -89,10 +89,10 @@ export default function AdminLayout() {
         ))}
       </nav>
 
-      <div className="p-3 border-t border-white/10">
+      <div className="p-3 border-t border-slate-200/80">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Logout</span>
@@ -150,7 +150,7 @@ export default function AdminLayout() {
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-electric-500" />
             </button>
             <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200">
-              <div className="h-8 w-8 rounded-full bg-navy-900 text-electric-400 flex items-center justify-center text-xs font-semibold">
+              <div className="h-8 w-8 rounded-full bg-emerald-100 text-electric-700 border border-emerald-200 flex items-center justify-center text-xs font-semibold">
                 {(user?.name || 'A').slice(0, 1).toUpperCase()}
               </div>
               <div className="leading-tight">

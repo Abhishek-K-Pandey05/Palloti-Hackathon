@@ -43,7 +43,7 @@ export default function DriverChargingMap() {
         </div>
         <button
           onClick={findNearby}
-          className="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold"
+          className="px-3 py-1.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-xs font-semibold"
         >
           Find Nearby
         </button>

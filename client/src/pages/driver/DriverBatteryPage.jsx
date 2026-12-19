@@ -94,9 +94,9 @@ export default function DriverBatteryPage() {
 
       <Link
         to="/driver/charging"
-        className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold flex items-center justify-center gap-2"
+        className="w-full py-3 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold flex items-center justify-center gap-2"
       >
-        <Zap className="h-4 w-4 text-electric-400" />
+        <Zap className="h-4 w-4" />
         Find Nearby Charging Station
       </Link>
     </div>

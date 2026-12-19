@@ -232,7 +232,7 @@ export default function AdminOverview() {
                 <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                <Bar dataKey="utilization" name="Utilization (%)" fill="#0F172A" radius={[8, 8, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="utilization" name="Utilization (%)" fill="#0EA5E9" radius={[8, 8, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -309,7 +309,7 @@ export default function AdminOverview() {
           <h2 className="font-display font-semibold text-navy-900 text-base">Recent Activities</h2>
           <Link
             to="/admin/allot-vehicle"
-            className="px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition-colors"
+            className="px-3.5 py-1.5 rounded-xl bg-electric-500 text-white text-xs font-semibold hover:bg-electric-600 transition-colors"
           >
             + Allot Vehicle
           </Link>

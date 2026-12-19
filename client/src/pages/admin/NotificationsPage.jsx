@@ -112,7 +112,7 @@ export default function NotificationsPage() {
         </div>
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold"
+          className="w-full py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-sm font-semibold"
         >
           Send Notification
         </button>

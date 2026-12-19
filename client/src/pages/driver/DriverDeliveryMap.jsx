@@ -141,7 +141,7 @@ export default function DriverDeliveryMap() {
           <button
             disabled={updating || activeDelivery.status === 'in_transit'}
             onClick={() => updateStatus('in_transit', 'In Transit')}
-            className="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+            className="py-2.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
           >
             <Play className="h-3.5 w-3.5" />
             Start Delivery
@@ -185,7 +185,7 @@ export default function DriverDeliveryMap() {
                 navActive && idx === 0 ? 'bg-sky-50 text-sky-900 font-medium' : 'text-slate-600'
               }`}
             >
-              <span className="h-5 w-5 rounded-full bg-navy-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+              <span className="h-5 w-5 rounded-full bg-sky-100 text-skyaccent-700 text-[10px] font-bold flex items-center justify-center shrink-0">
                 {idx + 1}
               </span>
               <span className="pt-0.5">{step}</span>

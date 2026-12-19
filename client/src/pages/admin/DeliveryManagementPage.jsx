@@ -41,7 +41,7 @@ export default function DeliveryManagementPage() {
               onClick={() => setFilter(tab)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
                 filter === tab
-                  ? 'bg-navy-900 text-white'
+                  ? 'bg-skyaccent-500 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >

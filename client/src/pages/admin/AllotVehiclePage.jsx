@@ -204,9 +204,9 @@ export default function AllotVehiclePage() {
           <button
             type="submit"
             disabled={loadingRec}
-            className="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0"
+            className="px-6 py-2.5 rounded-xl bg-electric-500 hover:bg-electric-600 disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0"
           >
-            <Sparkles className="h-4 w-4 text-electric-400" />
+            <Sparkles className="h-4 w-4" />
             {loadingRec ? 'Evaluating Fleet...' : 'Find Best Vehicle'}
           </button>
         </div>

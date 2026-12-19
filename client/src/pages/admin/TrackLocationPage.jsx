@@ -67,7 +67,7 @@ export default function TrackLocationPage() {
           onClick={() => setFilter('all')}
           className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             filter === 'all'
-              ? 'bg-navy-900 text-white border-navy-900'
+              ? 'bg-skyaccent-500 text-white border-skyaccent-500'
               : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
           }`}
         >
@@ -81,7 +81,7 @@ export default function TrackLocationPage() {
               onClick={() => setFilter(item.status)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border inline-flex items-center gap-2 transition-colors ${
                 filter === item.status
-                  ? 'bg-navy-900 text-white border-navy-900'
+                  ? 'bg-skyaccent-500 text-white border-skyaccent-500'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -190,13 +190,13 @@ export default function TrackLocationPage() {
                 onClick={() => setSelected(v)}
                 className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between text-xs transition-colors ${
                   selected?.id === v.id
-                    ? 'bg-navy-900 text-white'
-                    : 'hover:bg-slate-50 text-slate-700'
+                    ? 'bg-sky-50 text-skyaccent-700 border border-sky-200'
+                    : 'hover:bg-slate-50 text-slate-700 border border-transparent'
                 }`}
               >
                 <div>
                   <p className="font-semibold">{v.plateNumber}</p>
-                  <p className={selected?.id === v.id ? 'text-slate-300' : 'text-slate-500'}>
+                  <p className={selected?.id === v.id ? 'text-skyaccent-600' : 'text-slate-500'}>
                     {v.driverName}
                   </p>
                 </div>

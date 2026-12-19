@@ -51,7 +51,7 @@ export default function AnalyticsReportsPage() {
               key={r}
               onClick={() => setRange(r)}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                range === r ? 'bg-navy-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                range === r ? 'bg-skyaccent-500 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               {r}
@@ -114,7 +114,7 @@ export default function AnalyticsReportsPage() {
                 <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="consumptionKwh" name="Consumption" fill="#0F172A" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="consumptionKwh" name="Consumption" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="recoveredKwh" name="Regen Recovered" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
