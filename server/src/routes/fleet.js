@@ -85,6 +85,123 @@ router.get('/dashboard/overview', requireRole('admin'), (req, res) => {
     (n) => (n.targetRole === 'admin' || n.targetRole === 'all') && !n.read
   ).length;
 
+  // Battery utilization: daily fleet energy consumed relative to total fleet pack capacity
+  const totalPackCapacityKwh = vehicles.reduce(
+    (sum, v) => sum + (Number(v.batteryCapacityKwh) || 40),
+    0
+  );
+  const batteryUtilization = totalPackCapacityKwh
+    ? Math.min(100, Math.round((totalEnergyConsumption / totalPackCapacityKwh) * 100))
+    : 0;
+
+  // Simulated charging efficiency derived from batteryHealth & pack age (energy into battery / energy from charger)
+  const chargingEffPerVehicle = vehicles.map((v) => {
+    const eff = Math.min(
+      95,
+      Math.max(82, Math.round(84 + ((v.batteryHealth || 85) - 60) * 0.25))
+    );
+    return {
+      vehicleId: v.id,
+      plateNumber: v.plateNumber,
+      model: v.model,
+      efficiencyPct: eff,
+    };
+  });
+  const chargingEfficiencyAvg = chargingEffPerVehicle.length
+    ? Number(
+        (
+          chargingEffPerVehicle.reduce((s, r) => s + r.efficiencyPct, 0) /
+          chargingEffPerVehicle.length
+        ).toFixed(1)
+      )
+    : 90;
+
+  // Energy by vehicle (kWh per 100 km — lower is better), sorted most -> least efficient
+  const energyByVehicleRaw = vehicles.map((v) => {
+    const vehDeliveries = deliveries.filter((d) => d.vehicleId === v.id);
+    const kWhPer100km = Number(
+      (100 / Math.max(Number(v.efficiencyKmPerKwh) || 4.8, 2.5)).toFixed(1)
+    );
+    const deliveryKwh = vehDeliveries.reduce(
+      (s, d) => s + (Number(d.estimatedEnergyKwh) || 0),
+      0
+    );
+    const derivedDailyKwh =
+      deliveryKwh > 0
+        ? Number(deliveryKwh.toFixed(1))
+        : Number(((v.batteryCapacityKwh || 40) * ((100 - (v.batteryPercent || 70)) / 100)).toFixed(1));
+    return {
+      vehicleId: v.id,
+      plateNumber: v.plateNumber,
+      model: v.model,
+      kWhPer100km,
+      kWh: derivedDailyKwh,
+      deliveries: vehDeliveries.length,
+    };
+  });
+  energyByVehicleRaw.sort((a, b) => a.kWhPer100km - b.kWhPer100km);
+  const maxKwhPer100 =
+    energyByVehicleRaw.length > 0
+      ? Math.max(...energyByVehicleRaw.map((r) => r.kWhPer100km))
+      : 0;
+  const energyByVehicle = energyByVehicleRaw.map((r) => ({
+    ...r,
+    isLeastEfficient: energyByVehicleRaw.length > 1 && r.kWhPer100km === maxKwhPer100,
+  }));
+
+  // 24-hour simulated charging schedule derived from each vehicle's status & battery level
+  const currentHour = new Date().getHours();
+  const chargingStationsList = db.chargingStations || [];
+  const chargingSchedule = vehicles.map((v, idx) => {
+    const defaultHub =
+      chargingStationsList[idx % Math.max(chargingStationsList.length, 1)]?.name ||
+      'Sitabuldi Central Hub';
+    const isChargingNow = v.status === 'charging';
+    const isLow = (v.batteryPercent ?? 50) < 35;
+    const isMaint = v.status === 'maintenance';
+
+    let startHour = 1 + (idx % 4); // off-peak overnight slot
+    let durationHours = Math.max(
+      1,
+      Math.min(3.5, Number((((100 - (v.batteryPercent || 60)) / 100) * 3.5).toFixed(1)))
+    );
+    let period = 'off_peak';
+    let stationName = v.currentLocation?.name || defaultHub;
+
+    if (isChargingNow) {
+      startHour = Math.max(0, Math.min(21, currentHour - 0.5));
+      durationHours = Math.max(1.2, Math.min(2.5, (v.etaMinutes || 45) / 30));
+      period = 'active';
+    } else if (isMaint) {
+      startHour = 14 + (idx % 2);
+      durationHours = 2.0;
+      period = 'maintenance';
+    } else if (isLow) {
+      startHour = Math.max(0, Math.min(21.5, currentHour + 1));
+      durationHours = 2.2;
+      period = 'priority';
+      stationName = defaultHub;
+    } else {
+      stationName = defaultHub;
+    }
+
+    return {
+      vehicleId: v.id,
+      plateNumber: v.plateNumber,
+      driverName: v.driverName,
+      status: v.status,
+      batteryPercent: v.batteryPercent,
+      startHour: Number(startHour.toFixed(1)),
+      durationHours: Number(durationHours.toFixed(1)),
+      stationName,
+      period, // active | priority | off_peak | maintenance
+    };
+  });
+
+  const regenRecoveredKwh = Number(
+    db.energyLogs.daily.reduce((sum, item) => sum + (item.recoveredKwh || 0), 0).toFixed(1)
+  );
+
   res.json({
     summary: {
       totalVehicles,
@@ -93,6 +210,9 @@ router.get('/dashboard/overview', requireRole('admin'), (req, res) => {
       chargingVehicles,
       maintenanceVehicles,
       totalEnergyConsumption,
+      regenRecoveredKwh,
+      batteryUtilization,
+      chargingEfficiency: chargingEfficiencyAvg,
       avgBatteryPercent,
       avgBatteryHealth,
       unreadAlerts,
@@ -103,8 +223,29 @@ router.get('/dashboard/overview', requireRole('admin'), (req, res) => {
       avgHealth: avgBatteryHealth,
       avgCharge: avgBatteryPercent,
     },
+    chargingEfficiency: {
+      average: chargingEfficiencyAvg,
+      perVehicle: chargingEffPerVehicle,
+      isSimulated: true,
+      note: 'Simulated estimate derived from pack health (no charger wall-meter telemetry connected).',
+    },
+    energyByVehicle,
+    chargingSchedule,
+    energyLogs: db.energyLogs,
     dailyEnergy: db.energyLogs.daily,
     weeklyUtilization: db.energyLogs.weekly,
+    sparks: {
+      energy: db.energyLogs.daily.map((d) => d.consumptionKwh),
+      utilization: db.energyLogs.weekly.map((w) => w.utilization),
+      efficiency: chargingEffPerVehicle.map((e) => e.efficiencyPct),
+      deliveries: db.energyLogs.daily.map((d) => d.deliveries),
+    },
+    trends: {
+      energy: -4.2, // lower consumption vs prior period (simulated)
+      batteryUtilization: 3.1,
+      chargingEfficiency: 1.4,
+      available: 0,
+    },
     deliveryStats,
     recentActivities: db.activities.slice(0, 8),
     storageMode: getStoreMode(),

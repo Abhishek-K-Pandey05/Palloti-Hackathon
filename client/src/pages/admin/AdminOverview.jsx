@@ -10,6 +10,7 @@ import {
   Clock,
   BatteryCharging,
   AlertTriangle,
+  Gauge,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -26,12 +27,22 @@ import {
   Tooltip,
 } from 'recharts';
 import { apiRequest } from '../../lib/api';
-import { StatCard, StatusBadge } from '../../components/UI';
+import { DataSourceTag, StatCard } from '../../components/UI';
+import EfficiencyRing from '../../components/dashboard/EfficiencyRing';
+import EnergyByVehicle from '../../components/dashboard/EnergyByVehicle';
+import ChargingSchedule from '../../components/dashboard/ChargingSchedule';
+
+const ENERGY_RANGES = [
+  { key: 'daily', label: '24h', subtitle: 'Hourly consumption vs. regen recovery (kWh)' },
+  { key: 'weekly', label: '7d', subtitle: 'Daily consumption vs. regen recovery (kWh)' },
+  { key: 'monthly', label: '30d', subtitle: 'Weekly consumption vs. regen recovery (kWh)' },
+];
 
 export default function AdminOverview() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [energyRange, setEnergyRange] = useState('daily');
 
   useEffect(() => {
     apiRequest('/dashboard/overview')
@@ -42,10 +53,13 @@ export default function AdminOverview() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-28 bg-white rounded-2xl border border-slate-200 animate-pulse" />
-        ))}
+      <div className="space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-28 bg-white rounded-2xl border border-slate-200/80 animate-pulse" />
+          ))}
+        </div>
+        <div className="h-72 bg-white rounded-2xl border border-slate-200/80 animate-pulse" />
       </div>
     );
   }
@@ -58,89 +72,172 @@ export default function AdminOverview() {
     );
   }
 
-  const { summary, statusDistribution, batteryOverview, dailyEnergy, weeklyUtilization, deliveryStats, recentActivities } = data;
+  const {
+    summary,
+    statusDistribution,
+    batteryOverview,
+    chargingEfficiency,
+    energyByVehicle = [],
+    chargingSchedule = [],
+    energyLogs,
+    dailyEnergy,
+    weeklyUtilization,
+    sparks = {},
+    trends = {},
+    deliveryStats,
+    recentActivities,
+  } = data;
+
+  const activeRangeCfg =
+    ENERGY_RANGES.find((r) => r.key === energyRange) || ENERGY_RANGES[0];
+  const energySeries = energyLogs?.[energyRange] || dailyEnergy || [];
+
   const completionPct = deliveryStats.total
     ? Math.round((deliveryStats.completed / deliveryStats.total) * 100)
     : 0;
 
   return (
     <div className="space-y-6">
-      {/* Top 6 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+      {/* Header strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-500">
+          Fleet command overview — energy, efficiency, utilization, and active charging schedule
+        </p>
+        <DataSourceTag source={data.dataSource || 'simulated'} />
+      </div>
+
+      {/* Top 8 Summary Cards (numeric count-up + trend + sparklines) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title="Total Registered Vehicles"
           value={summary.totalVehicles}
-          subtitle={`Avg battery health: ${summary.avgBatteryHealth}% SoH`}
+          subtitle={`Avg health: ${summary.avgBatteryHealth}% SoH`}
           icon={Truck}
           tone="navy"
         />
         <StatCard
           title="Available Vehicles"
           value={summary.availableVehicles}
-          subtitle="Ready for immediate dispatch"
+          subtitle="Ready for dispatch"
           icon={CheckCircle2}
           tone="green"
         />
         <StatCard
           title="Currently on Delivery"
           value={summary.onDeliveryVehicles}
-          subtitle={`${deliveryStats.inTransit + deliveryStats.pickedUp} active transit orders`}
+          subtitle={`${deliveryStats.inTransit + deliveryStats.pickedUp} active transit`}
           icon={Navigation}
           tone="sky"
+          spark={sparks.deliveries}
         />
         <StatCard
           title="Vehicles Charging"
           value={summary.chargingVehicles}
-          subtitle={`Fleet avg charge: ${summary.avgBatteryPercent}% SoC`}
+          subtitle={`Avg charge: ${summary.avgBatteryPercent}% SoC`}
           icon={Zap}
           tone="amber"
         />
         <StatCard
           title="Requiring Maintenance"
           value={summary.maintenanceVehicles}
-          subtitle={`${batteryOverview.critical} critical battery alert(s)`}
+          subtitle={`${batteryOverview.critical} critical alert(s)`}
           icon={Wrench}
           tone="red"
         />
         <StatCard
           title="Total Energy Consumption"
-          value={`${summary.totalEnergyConsumption} kWh`}
-          subtitle="Simulated 24h fleet energy total"
+          value={summary.totalEnergyConsumption}
+          decimals={1}
+          suffix=" kWh"
+          subtitle="Simulated 24h total"
           icon={Activity}
-          tone="green"
+          tone="navy"
+          trend={trends.energy}
+          spark={sparks.energy}
+        />
+        <StatCard
+          title="Battery Utilization"
+          value={summary.batteryUtilization ?? 0}
+          suffix="%"
+          subtitle="Daily kWh vs. pack capacity"
+          icon={BatteryCharging}
+          tone="sky"
+          trend={trends.batteryUtilization}
+          spark={sparks.utilization}
+        />
+        <StatCard
+          title="Charging Efficiency"
+          value={summary.chargingEfficiency ?? 0}
+          decimals={1}
+          suffix="%"
+          subtitle="Simulated transfer ratio"
+          icon={Gauge}
+          tone={
+            (summary.chargingEfficiency ?? 0) >= 90
+              ? 'green'
+              : (summary.chargingEfficiency ?? 0) >= 80
+                ? 'amber'
+                : 'red'
+          }
+          trend={trends.chargingEfficiency}
+          spark={sparks.efficiency}
         />
       </div>
 
-      {/* Charts Row 1 */}
+      {/* Charts Row 1: Energy Consumption (with 24h / 7d / 30d toggle) + Status Donut */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Daily Energy Consumption */}
         <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
               <h2 className="font-display font-semibold text-navy-900 text-base">
-                Daily Energy Consumption
+                Energy Consumption
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Consumption vs. regenerative energy recovery (kWh)
-              </p>
+              <p className="text-xs text-slate-500 mt-0.5">{activeRangeCfg.subtitle}</p>
             </div>
+            {energyLogs && (
+              <div className="inline-flex bg-slate-100 rounded-xl p-1 gap-0.5">
+                {ENERGY_RANGES.map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => setEnergyRange(r.key)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      energyRange === r.key
+                        ? 'bg-electric-500 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-navy-900'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dailyEnergy} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+              <AreaChart data={energySeries} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="energyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0} />
+                  <linearGradient id="navyEnergyFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0F213D" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#0F213D" stopOpacity={0} />
                   </linearGradient>
-                  <linearGradient id="regenFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
+                  <linearGradient id="greenRegenFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip
                   contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
                 />
@@ -148,29 +245,28 @@ export default function AdminOverview() {
                   type="monotone"
                   dataKey="consumptionKwh"
                   name="Consumed (kWh)"
-                  stroke="#0EA5E9"
-                  strokeWidth={2.2}
-                  fill="url(#energyFill)"
+                  stroke="#0F213D"
+                  strokeWidth={2.4}
+                  fill="url(#navyEnergyFill)"
                 />
                 <Area
                   type="monotone"
                   dataKey="recoveredKwh"
                   name="Regen Recovered (kWh)"
                   stroke="#10B981"
-                  strokeWidth={2}
-                  fill="url(#regenFill)"
+                  strokeWidth={2.1}
+                  fill="url(#greenRegenFill)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Vehicle Status Distribution */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
           <h2 className="font-display font-semibold text-navy-900 text-base">
             Vehicle Status Distribution
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">Live fleet operational breakdown</p>
+          <p className="text-xs text-slate-500 mt-0.5">Fleet operational breakdown</p>
 
           <div className="h-48 mt-2">
             <ResponsiveContainer width="100%" height="100%">
@@ -208,9 +304,26 @@ export default function AdminOverview() {
         </div>
       </div>
 
-      {/* Charts Row 2 */}
+      {/* NEW Row: Charging Efficiency Ring + Energy by Vehicle */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Fleet Utilization Chart */}
+        <div className="lg:col-span-4">
+          <EfficiencyRing
+            percentage={chargingEfficiency?.average ?? summary.chargingEfficiency ?? 0}
+            isSimulated={chargingEfficiency?.isSimulated !== false}
+            note={chargingEfficiency?.note}
+            perVehicle={chargingEfficiency?.perVehicle || []}
+          />
+        </div>
+        <div className="lg:col-span-8">
+          <EnergyByVehicle items={energyByVehicle} />
+        </div>
+      </div>
+
+      {/* NEW Row: 24-Hour Charging Schedule Timeline */}
+      <ChargingSchedule items={chargingSchedule} />
+
+      {/* Charts Row: Weekly Utilization (navy) + Battery Health & Delivery Stats */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
           <h2 className="font-display font-semibold text-navy-900 text-base">
             Weekly Fleet Utilization (%)
@@ -225,23 +338,28 @@ export default function AdminOverview() {
                 <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                <Bar dataKey="utilization" name="Utilization (%)" fill="#0EA5E9" radius={[8, 8, 0, 0]} maxBarSize={36} />
+                <Bar
+                  dataKey="utilization"
+                  name="Utilization (%)"
+                  fill="#0F213D"
+                  radius={[8, 8, 0, 0]}
+                  maxBarSize={36}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Battery Health & Delivery Completion */}
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <BatteryCharging className="h-4 w-4 text-electric-600" />
+                <BatteryCharging className="h-4 w-4 text-electric-500" />
                 <h2 className="font-display font-semibold text-navy-900 text-base">
                   Battery Health Overview
                 </h2>
               </div>
-              <Link to="/admin/battery-health" className="text-xs font-semibold text-skyaccent-600 hover:underline">
+              <Link to="/admin/battery-health" className="text-xs font-semibold text-electric-500 hover:underline">
                 View All
               </Link>
             </div>
@@ -266,7 +384,7 @@ export default function AdminOverview() {
               <h2 className="font-display font-semibold text-navy-900 text-base">
                 Delivery Completion Statistics
               </h2>
-              <span className="text-sm font-bold text-electric-600">{completionPct}%</span>
+              <span className="text-sm font-bold text-electric-500">{completionPct}%</span>
             </div>
             <div className="mt-3 h-2.5 bg-slate-100 rounded-full overflow-hidden">
               <div

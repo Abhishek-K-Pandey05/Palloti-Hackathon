@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 const STATUS_MAP = {
   available: { label: 'Available', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -65,24 +67,141 @@ export function DataSourceTag({ source = 'simulated' }) {
   );
 }
 
-export function StatCard({ title, value, subtitle, icon: Icon, tone = 'navy' }) {
-  const tones = {
-    navy: 'bg-navy-900/5 text-navy-900',
-    green: 'bg-emerald-50 text-emerald-600',
-    sky: 'bg-sky-50 text-sky-600',
-    amber: 'bg-amber-50 text-amber-600',
-    red: 'bg-red-50 text-red-600',
-  };
+function Sparkline({ data, stroke = '#0F213D' }) {
+  if (!Array.isArray(data) || data.length < 2) return null;
+  const w = 80;
+  const h = 24;
+  const pad = 2;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const points = data
+    .map((val, idx) => {
+      const x = pad + (idx / (data.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((val - min) / range) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow transition-shadow">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0 overflow-visible" aria-hidden="true">
+      <polyline
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={points}
+      />
+    </svg>
+  );
+}
+
+/**
+ * StatCard — backwards-compatible with string values, adds smooth ease-out
+ * count-up (800ms) for numeric values, optional `decimals`, `suffix`, `trend`,
+ * and `spark` polyline. Respects `prefers-reduced-motion`.
+ */
+export function StatCard({
+  title,
+  value,
+  decimals = 0,
+  suffix = '',
+  subtitle,
+  icon: Icon,
+  tone = 'navy',
+  trend,
+  spark,
+}) {
+  const reduce = useReducedMotion();
+  const isNumeric = typeof value === 'number' && Number.isFinite(value);
+  const prevRef = useRef(0);
+  const [displayNum, setDisplayNum] = useState(isNumeric ? (reduce ? value : 0) : 0);
+
+  useEffect(() => {
+    if (!isNumeric) return;
+    if (reduce) {
+      setDisplayNum(value);
+      prevRef.current = value;
+      return;
+    }
+
+    const from = prevRef.current;
+    const to = value;
+    const duration = 800;
+    let rafId = null;
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      // cubic ease-out
+      const eased = 1 - (1 - t) ** 3;
+      setDisplayNum(from + (to - from) * eased);
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        prevRef.current = to;
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [value, isNumeric, reduce]);
+
+  const tones = {
+    navy: { box: 'bg-electric-50 text-electric-500', stroke: '#0F213D' },
+    green: { box: 'bg-emerald-50 text-emerald-600', stroke: '#10B981' },
+    sky: { box: 'bg-sky-50 text-skyaccent-600', stroke: '#38BDF8' },
+    amber: { box: 'bg-amber-50 text-amber-600', stroke: '#F59E0B' },
+    red: { box: 'bg-red-50 text-red-600', stroke: '#EF4444' },
+  };
+  const cfg = tones[tone] || tones.navy;
+
+  const formattedValue = isNumeric
+    ? `${decimals > 0 ? displayNum.toFixed(decimals) : Math.round(displayNum)}${suffix}`
+    : `${value}${suffix}`;
+
+  const hasTrend = typeof trend === 'number' && Number.isFinite(trend) && trend !== 0;
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{title}</p>
-          <p className="mt-2 text-2xl font-display font-semibold text-navy-900 tabular-nums">{value}</p>
-          {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wide truncate">
+            {title}
+          </p>
+          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+            <p className="text-2xl font-display font-semibold text-electric-500 tabular-nums">
+              {formattedValue}
+            </p>
+            {hasTrend && (
+              <span
+                className={`inline-flex items-center text-[11px] font-semibold tabular-nums ${
+                  trend > 0 ? 'text-emerald-600' : 'text-red-600'
+                }`}
+              >
+                {trend > 0 ? (
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                ) : (
+                  <ArrowDownRight className="h-3.5 w-3.5" />
+                )}
+                {Math.abs(trend).toFixed(1)}%
+              </span>
+            )}
+          </div>
+          <div className="mt-1.5 flex items-end justify-between gap-2">
+            {subtitle ? (
+              <p className="text-xs text-slate-500 truncate">{subtitle}</p>
+            ) : (
+              <span />
+            )}
+            {spark && <Sparkline data={spark} stroke={cfg.stroke} />}
+          </div>
         </div>
         {Icon && (
-          <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${tones[tone] || tones.navy}`}>
+          <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${cfg.box}`}>
             <Icon className="h-5 w-5" />
           </div>
         )}
