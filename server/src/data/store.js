@@ -86,6 +86,16 @@ export async function initStore() {
       if (!db.users?.length || !db.vehicles?.length) {
         db = buildSeedData();
         saveStore();
+      } else {
+        // Merge any newly added seed charging stations without overwriting user data
+        const seed = buildSeedData();
+        const existingIds = new Set((db.chargingStations || []).map((s) => s.id));
+        const missingStations = seed.chargingStations.filter((s) => !existingIds.has(s.id));
+        if (missingStations.length > 0) {
+          db.chargingStations = [...(db.chargingStations || []), ...missingStations];
+          saveStore();
+          console.log(`[store] Added ${missingStations.length} new charging station(s)`);
+        }
       }
       console.log(`[store] Loaded persistent JSON store (${STORE_PATH})`);
     } catch (err) {

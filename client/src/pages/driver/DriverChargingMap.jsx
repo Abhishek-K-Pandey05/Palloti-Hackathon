@@ -20,7 +20,12 @@ import {
 import { apiRequest } from '../../lib/api';
 import { useCharging } from '../../context/ChargingContext';
 import { createStationIcon, createVehicleIcon, NAGPUR_CENTER } from '../../lib/mapIcons';
-import { calculateDistance, getPriceComparisonSummary } from '../../evTariffApi';
+import {
+  calculateDistance,
+  calculateLiveTariff,
+  getPriceComparisonSummary,
+  getSessionOccupancy,
+} from '../../evTariffApi';
 import ChargingCostCalculator from '../../components/ChargingCostCalculator';
 import ChargingStationModal from '../../components/ChargingStationModal';
 
@@ -57,6 +62,7 @@ export default function DriverChargingMap() {
   } = useCharging();
 
   const [vehicle, setVehicle] = useState(null);
+  const [demoStations, setDemoStations] = useState([]);
   const [search, setSearch] = useState('');
   const [connectorFilter, setConnectorFilter] = useState('all');
   const [sortBy, setSortBy] = useState(initialSort);
@@ -70,6 +76,9 @@ export default function DriverChargingMap() {
     apiRequest('/driver/dashboard')
       .then((res) => setVehicle(res.vehicle || null))
       .catch(() => {});
+    apiRequest('/charging-stations')
+      .then((res) => setDemoStations(res.stations || []))
+      .catch(() => {});
   }, [loadStations, requestLocation]);
 
   const origin = useMemo(() => {
@@ -80,16 +89,38 @@ export default function DriverChargingMap() {
     return null;
   }, [driverLocation, vehicle]);
 
-  const enriched = useMemo(
-    () =>
-      contextStations.map((s) => ({
-        ...s,
+  const enriched = useMemo(() => {
+    const hour = new Date().getHours();
+    const osm = contextStations.map((s) => ({
+      ...s,
+      distanceKm: origin
+        ? calculateDistance(origin.lat, origin.lng, s.latitude, s.longitude)
+        : s.distanceKm,
+    }));
+    const demo = demoStations.map((s) => {
+      const occupancy = getSessionOccupancy(s.id);
+      return {
+        id: s.id,
+        name: s.name,
+        operator: s.location || 'Simulated Fleet Hub',
+        latitude: s.lat,
+        longitude: s.lng,
+        connectors: s.totalPoints ?? null,
+        connectorTypes: s.chargerType ? [s.chargerType] : [],
+        chargingSpeed: s.chargingSpeedKw ? `${s.chargingSpeedKw} kW` : null,
+        occupancy,
+        occupancySource: 'Simulated occupancy',
+        tariff: calculateLiveTariff(hour, occupancy, 15),
+        source: 'Simulated hub',
+        isFallback: true,
+        availabilityStatus: 'Simulated (demo data)',
         distanceKm: origin
-          ? calculateDistance(origin.lat, origin.lng, s.latitude, s.longitude)
-          : s.distanceKm,
-      })),
-    [contextStations, origin]
-  );
+          ? calculateDistance(origin.lat, origin.lng, s.lat, s.lng)
+          : null,
+      };
+    });
+    return [...osm, ...demo];
+  }, [contextStations, demoStations, origin]);
 
   const comparison = useMemo(() => getPriceComparisonSummary(enriched), [enriched]);
 
