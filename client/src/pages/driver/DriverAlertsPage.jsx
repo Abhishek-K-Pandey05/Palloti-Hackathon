@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, AlertTriangle, Info, Check, ShieldAlert, Map, Zap } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { subscribeToTable } from '../../lib/supabase';
 import { StatusBadge } from '../../components/UI';
 
 function sourceLabel(n) {
@@ -17,7 +18,10 @@ export default function DriverAlertsPage() {
     apiRequest('/notifications').then((r) => setNotifications(r.notifications || []));
   };
 
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+    return subscribeToTable('notifications', load);
+  }, []);
 
   const markRead = async (id) => {
     await apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });

@@ -181,7 +181,7 @@ export default function HomePage() {
                   <Download className="h-5 w-5 shrink-0" />
                   <div className="text-left leading-tight">
                     <p className="text-[10px] uppercase tracking-wide text-slate-300 font-medium">
-                      Android APK · v1.4 (5.86 MB)
+                      Android APK · v1.5 (5.86 MB)
                     </p>
                     <p className="text-sm font-semibold">Download Driver App</p>
                   </div>

@@ -211,10 +211,22 @@ export default function RegisterCompanyPage() {
         }),
       };
 
+      if (!adminPassword || adminPassword.length < 6) {
+        setGlobalError('Please set an Admin Account Password of at least 6 characters.');
+        setSubmitting(false);
+        return;
+      }
+
       const data = await apiRequest('/auth/register-company', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+
+      if (data?.needsEmailConfirmation) {
+        localStorage.removeItem(DRAFT_KEY);
+        setConfirmation({ needsEmailConfirmation: true, email: data.email, message: data.message });
+        return;
+      }
 
       if (!data?.token || !data?.user) {
         throw new Error('Registration did not receive a valid server response. Please try again.');
@@ -229,6 +241,29 @@ export default function RegisterCompanyPage() {
       setSubmitting(false);
     }
   };
+
+  if (confirmation?.needsEmailConfirmation) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center">
+          <div className="h-14 w-14 rounded-2xl bg-sky-50 text-skyaccent-600 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="h-8 w-8" />
+          </div>
+          <h1 className="mt-5 text-2xl font-display font-semibold text-navy-900">
+            Verify Your Email
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{confirmation.message}</p>
+          <Link
+            to="/login?role=admin"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-electric-500 hover:bg-electric-600 text-white font-semibold text-sm"
+          >
+            Go to Admin Login
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (confirmation) {
     return (
@@ -900,14 +935,16 @@ export default function RegisterCompanyPage() {
 
             <div className="rounded-2xl border border-slate-200 p-4 bg-slate-50/70">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Admin Account Password <span className="text-xs text-slate-400">(optional, defaults to admin123)</span>
+                Admin Account Password <span className="text-red-500">*</span>
               </label>
               <input
                 type="password"
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 6 characters (required for Supabase Auth)"
                 className="w-full sm:max-w-sm px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 focus:border-electric-500"
+                required
+                minLength={6}
               />
             </div>
 

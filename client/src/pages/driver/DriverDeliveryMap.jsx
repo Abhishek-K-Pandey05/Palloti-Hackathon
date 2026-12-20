@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
 import { Navigation, PackageCheck, CheckCircle2, Play, Clock, MapPin, Zap, Bell, LocateFixed } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { subscribeToTable } from '../../lib/supabase';
 import { useCharging } from '../../context/ChargingContext';
 import { calculateDistance } from '../../evTariffApi';
 import { createPinIcon, createVehicleIcon, NAGPUR_CENTER } from '../../lib/mapIcons';
@@ -33,6 +34,7 @@ export default function DriverDeliveryMap() {
   useEffect(() => {
     load();
     requestLocation();
+    return subscribeToTable('deliveries', load);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

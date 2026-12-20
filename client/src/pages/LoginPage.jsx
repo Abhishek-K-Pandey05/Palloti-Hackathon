@@ -3,26 +3,30 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Shield, Truck, Eye, EyeOff, ArrowLeft, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest, isOfflineDemoMode } from '../lib/api';
+import { apiRequest } from '../lib/api';
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const initialRole = searchParams.get('role') === 'driver' ? 'driver' : 'admin';
 
   const [role, setRole] = useState(initialRole);
+  const [driverMode, setDriverMode] = useState('login'); // login | signup
+  const [fullName, setFullName] = useState('');
+  const [mobile, setMobile] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
 
   // Forgot password modal
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotId, setForgotId] = useState('');
   const [forgotMsg, setForgotMsg] = useState('');
 
-  const { login, user } = useAuth();
+  const { login, applySession, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,16 +36,53 @@ export default function LoginPage() {
 
   const switchRole = (nextRole) => {
     setRole(nextRole);
+    setDriverMode('login');
     setError('');
+    setInfoMsg('');
     setIdentifier('');
     setPassword('');
+    setFullName('');
+    setMobile('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInfoMsg('');
+
+    if (role === 'driver' && driverMode === 'signup') {
+      if (!fullName.trim() || !identifier.trim() || password.length < 6) {
+        setError('Please enter your full name, valid email, and a password (min 6 characters).');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await apiRequest('/auth/register-driver', {
+          method: 'POST',
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            email: identifier.trim(),
+            mobile: mobile.trim(),
+            password,
+          }),
+        });
+        if (res.needsEmailConfirmation) {
+          setInfoMsg(res.message);
+          setDriverMode('login');
+          return;
+        }
+        applySession(res, rememberMe);
+        navigate('/driver', { replace: true });
+      } catch (err) {
+        setError(err.message || 'Could not create driver account.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     if (!identifier.trim() || !password) {
-      setError('Please enter both your account identifier and password.');
+      setError('Please enter both your registered email address and password.');
       return;
     }
 
@@ -59,7 +100,7 @@ export default function LoginPage() {
         navigate('/driver', { replace: true });
       }
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials.');
+      setError(err.message || 'Login failed. Please check your email and password.');
     } finally {
       setLoading(false);
     }
@@ -176,13 +217,26 @@ export default function LoginPage() {
             </div>
 
             <h2 className="mt-6 text-xl font-display font-semibold text-navy-900">
-              {role === 'admin' ? 'Logistics Admin Login' : 'Delivery Partner Login'}
+              {role === 'admin'
+                ? 'Logistics Admin Login'
+                : driverMode === 'signup'
+                  ? 'Create Delivery Partner Account'
+                  : 'Delivery Partner Login'}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               {role === 'admin'
-                ? 'Access the fleet command center with your registered email or mobile.'
-                : 'Log in using your assigned Driver ID or registered mobile number.'}
+                ? 'Sign in securely with your registered company email and password.'
+                : driverMode === 'signup'
+                  ? 'Register with your email to link with your assigned EV and receive live dispatch updates.'
+                  : 'Sign in with your registered email address and password.'}
             </p>
+
+            {infoMsg && (
+              <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+                <span>{infoMsg}</span>
+              </div>
+            )}
 
             {error && (
               <div className="mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
@@ -192,17 +246,41 @@ export default function LoginPage() {
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              {role === 'driver' && driverMode === 'signup' && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Rohan Deshmukh"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 focus:border-electric-500 transition-all"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Mobile Number</label>
+                    <input
+                      type="tel"
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      placeholder="9876543210"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 focus:border-electric-500 transition-all"
+                    />
+                  </div>
+                </>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  {role === 'admin'
-                    ? 'Registered Email / Mobile Number'
-                    : 'Driver ID / Registered Mobile Number'}
+                  Registered Email Address
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder={role === 'admin' ? 'admin@evfleet.com or 9876543210' : 'DRV-101 or 9811100101'}
+                  placeholder={role === 'admin' ? 'admin@company.com' : 'driver@company.com'}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 focus:border-electric-500 transition-all"
                   required
                 />
@@ -215,7 +293,7 @@ export default function LoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={driverMode === 'signup' ? 'Minimum 6 characters' : 'Enter your password'}
                     className="w-full px-4 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-electric-500/30 focus:border-electric-500 transition-all"
                     required
                   />
@@ -240,19 +318,17 @@ export default function LoginPage() {
                   />
                   Remember Me
                 </label>
-                {role === 'admin' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForgotOpen(true);
-                      setForgotMsg('');
-                      setForgotId(identifier);
-                    }}
-                    className="text-skyaccent-600 hover:text-skyaccent-700 font-medium"
-                  >
-                    Forgot Password?
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotOpen(true);
+                    setForgotMsg('');
+                    setForgotId(identifier);
+                  }}
+                  className="text-skyaccent-600 hover:text-skyaccent-700 font-medium"
+                >
+                  Forgot Password?
+                </button>
               </div>
 
               <button
@@ -261,14 +337,46 @@ export default function LoginPage() {
                 className="w-full py-3 rounded-xl bg-electric-500 hover:bg-electric-600 disabled:opacity-60 text-white font-semibold text-sm transition-colors shadow-sm"
               >
                 {loading
-                  ? 'Signing in...'
+                  ? 'Please wait...'
                   : role === 'admin'
                     ? 'Login as Logistics Admin'
-                    : 'Login as Delivery Partner'}
+                    : driverMode === 'signup'
+                      ? 'Create Delivery Partner Account'
+                      : 'Login as Delivery Partner'}
               </button>
-              {isOfflineDemoMode() && (
-                <p className="text-[11px] text-center text-slate-500 pt-1">
-                  Demo mode active — enter any ID/mobile &amp; password to sign in and view features based on your location.
+
+              {role === 'driver' && (
+                <p className="text-center text-xs text-slate-600 pt-1">
+                  {driverMode === 'login' ? (
+                    <>
+                      New delivery partner?{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDriverMode('signup');
+                          setError('');
+                          setInfoMsg('');
+                        }}
+                        className="font-semibold text-electric-600 hover:underline"
+                      >
+                        Create Account
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      Already have an account?{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDriverMode('login');
+                          setError('');
+                        }}
+                        className="font-semibold text-electric-600 hover:underline"
+                      >
+                        Sign In
+                      </button>
+                    </>
+                  )}
                 </p>
               )}
             </form>

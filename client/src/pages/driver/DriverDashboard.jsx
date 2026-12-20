@@ -18,6 +18,7 @@ import {
   User,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { subscribeToTable } from '../../lib/supabase';
 import { useCharging } from '../../context/ChargingContext';
 import { calculateDistance, getPriceComparisonSummary } from '../../evTariffApi';
 import {
@@ -67,6 +68,12 @@ export default function DriverDashboard() {
     loadDashboard();
     loadStations();
     requestLocation();
+    const unsubNotif = subscribeToTable('notifications', loadDashboard);
+    const unsubDel = subscribeToTable('deliveries', loadDashboard);
+    return () => {
+      unsubNotif();
+      unsubDel();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
