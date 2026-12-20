@@ -6,6 +6,11 @@ import { HUB_LOCATION } from '../data/seedData.js';
 
 const router = express.Router();
 
+function normalizeMobile(val) {
+  const digits = String(val || '').replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
 // POST /api/auth/login
 router.post('/login', (req, res) => {
   const { role, identifier, password } = req.body || {};
@@ -13,24 +18,36 @@ router.post('/login', (req, res) => {
     return res.status(400).json({ error: 'Role, identifier, and password are required.' });
   }
 
-  const normalizedId = String(identifier).trim().toLowerCase();
+  const rawId = String(identifier).trim();
+  const normalizedId = rawId.toLowerCase();
+  const normalizedMob = normalizeMobile(rawId);
   const db = getDb();
+
+  const matchesAdmin = (u) =>
+    u.role === 'admin' &&
+    ((u.email && u.email.toLowerCase() === normalizedId) ||
+      (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob));
+
+  const matchesDriver = (u) =>
+    u.role === 'driver' &&
+    ((u.driverId && u.driverId.toLowerCase() === normalizedId) ||
+      (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob));
 
   let user = null;
   if (role === 'admin') {
-    user = db.users.find(
-      (u) =>
-        u.role === 'admin' &&
-        ((u.email && u.email.toLowerCase() === normalizedId) ||
-          (u.mobile && u.mobile.trim() === String(identifier).trim()))
-    );
+    user = db.users.find(matchesAdmin);
+    if (!user && db.users.some(matchesDriver)) {
+      return res.status(401).json({
+        error: 'This account belongs to a Delivery Partner. Please switch to the Delivery Partner login tab.',
+      });
+    }
   } else if (role === 'driver') {
-    user = db.users.find(
-      (u) =>
-        u.role === 'driver' &&
-        ((u.driverId && u.driverId.toLowerCase() === normalizedId) ||
-          (u.mobile && u.mobile.trim() === String(identifier).trim()))
-    );
+    user = db.users.find(matchesDriver);
+    if (!user && db.users.some(matchesAdmin)) {
+      return res.status(401).json({
+        error: 'This mobile number is registered to a Logistics Admin account. Switch to the Logistics Admin tab, or log in with a Driver ID (e.g. DRV-101) or driver mobile number.',
+      });
+    }
   } else {
     return res.status(400).json({ error: 'Invalid login role.' });
   }

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
-import { Navigation, PackageCheck, CheckCircle2, Play, Clock, MapPin } from 'lucide-react';
+import { Navigation, PackageCheck, CheckCircle2, Play, Clock, MapPin, Zap, Bell } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { createPinIcon, createVehicleIcon, NAGPUR_CENTER } from '../../lib/mapIcons';
 import { StatusBadge } from '../../components/UI';
@@ -48,13 +49,46 @@ export default function DriverDeliveryMap() {
   const { vehicle, activeDelivery } = data;
 
   if (!activeDelivery) {
+    const vehPos = vehicle?.currentLocation || { lat: NAGPUR_CENTER[0], lng: NAGPUR_CENTER[1], name: 'Sitabuldi Hub' };
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
-        <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto" />
-        <h2 className="font-display font-semibold text-navy-900 mt-3">No Active Delivery</h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Your next delivery assignment from dispatch will appear here automatically.
-        </p>
+      <div className="space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm h-[300px]">
+          <MapContainer center={[vehPos.lat, vehPos.lng]} zoom={13} className="h-full w-full">
+            <TileLayer
+              attribution='&copy; OpenStreetMap'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <Marker position={[vehPos.lat, vehPos.lng]} icon={createVehicleIcon(vehicle?.status || 'available', true)}>
+              <Popup>
+                {vehicle?.plateNumber || 'Your Vehicle'} · {vehPos.name || 'Current Location'}
+              </Popup>
+            </Marker>
+          </MapContainer>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 text-center shadow-sm">
+          <CheckCircle2 className="h-9 w-9 text-emerald-500 mx-auto" />
+          <h2 className="font-display font-semibold text-navy-900 mt-2">No Active Delivery Yet</h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Your live vehicle position is shown above. New deliveries assigned by your Logistics Admin will appear here with pickup/drop routes.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link
+              to="/driver/charging"
+              className="py-2.5 px-3 rounded-xl bg-electric-500 hover:bg-electric-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              Charging Map
+            </Link>
+            <Link
+              to="/driver/alerts"
+              className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              Authority Alerts
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

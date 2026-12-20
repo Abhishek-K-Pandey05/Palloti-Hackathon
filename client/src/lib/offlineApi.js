@@ -488,21 +488,35 @@ export async function handleOfflineRequest(rawPath, options = {}) {
     if (!role || !identifier || !password) {
       throw makeError('Role, identifier, and password are required.', 400);
     }
-    const normalizedId = String(identifier).trim().toLowerCase();
     const rawTrimmed = String(identifier).trim();
+    const normalizedId = rawTrimmed.toLowerCase();
+    const digits = rawTrimmed.replace(/\D/g, '');
+    const normMob = digits.length >= 10 ? digits.slice(-10) : digits;
+    const uMob = (m) => {
+      const d = String(m || '').replace(/\D/g, '');
+      return d.length >= 10 ? d.slice(-10) : d;
+    };
+    const matchesAdmin = (u) =>
+      u.role === 'admin' &&
+      ((u.email && u.email.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob));
+    const matchesDriver = (u) =>
+      u.role === 'driver' &&
+      ((u.driverId && u.driverId.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob));
+
     let user = null;
     if (role === 'admin') {
-      user = db.users.find(
-        (u) =>
-          u.role === 'admin' &&
-          ((u.email && u.email.toLowerCase() === normalizedId) || (u.mobile && u.mobile.trim() === rawTrimmed))
-      );
+      user = db.users.find(matchesAdmin);
+      if (!user && db.users.some(matchesDriver)) {
+        throw makeError('This account belongs to a Delivery Partner. Please switch to the Delivery Partner login tab.', 401);
+      }
     } else if (role === 'driver') {
-      user = db.users.find(
-        (u) =>
-          u.role === 'driver' &&
-          ((u.driverId && u.driverId.toLowerCase() === normalizedId) || (u.mobile && u.mobile.trim() === rawTrimmed))
-      );
+      user = db.users.find(matchesDriver);
+      if (!user && db.users.some(matchesAdmin)) {
+        throw makeError(
+          'This mobile number is registered to a Logistics Admin account. Switch to the Logistics Admin tab, or log in with a Driver ID (e.g. DRV-101) or driver mobile number.',
+          401
+        );
+      }
     }
     if (!user || user.password !== String(password)) {
       throw makeError(

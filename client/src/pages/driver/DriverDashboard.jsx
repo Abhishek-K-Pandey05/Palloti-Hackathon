@@ -173,6 +173,48 @@ export default function DriverDashboard() {
         )}
       </div>
 
+      {/* 2.5 Quick Access: Delivery Map, Charging Map & Alerts from Higher Authority */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <Link
+          to="/driver/map"
+          className="bg-white hover:bg-blue-50/60 border border-slate-200 rounded-2xl p-3 text-center shadow-sm transition-colors"
+        >
+          <div className="h-9 w-9 rounded-xl bg-electric-50 text-electric-600 flex items-center justify-center mx-auto">
+            <MapIcon className="h-4 w-4" />
+          </div>
+          <p className="text-[11px] font-semibold text-navy-900 mt-1.5 leading-tight">
+            Delivery Map
+          </p>
+        </Link>
+        <Link
+          to="/driver/charging"
+          className="bg-white hover:bg-emerald-50/60 border border-slate-200 rounded-2xl p-3 text-center shadow-sm transition-colors"
+        >
+          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <BatteryCharging className="h-4 w-4" />
+          </div>
+          <p className="text-[11px] font-semibold text-navy-900 mt-1.5 leading-tight">
+            Charging Map
+          </p>
+        </Link>
+        <Link
+          to="/driver/alerts"
+          className="relative bg-white hover:bg-amber-50/60 border border-slate-200 rounded-2xl p-3 text-center shadow-sm transition-colors"
+        >
+          {stats.unreadNotifications > 0 && (
+            <span className="absolute top-1.5 right-2 h-4 min-w-[16px] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+              {stats.unreadNotifications}
+            </span>
+          )}
+          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+            <Bell className="h-4 w-4" />
+          </div>
+          <p className="text-[11px] font-semibold text-navy-900 mt-1.5 leading-tight">
+            Authority Alerts
+          </p>
+        </Link>
+      </div>
+
       {/* 3. NEW: Lowest Charging Price Dashboard Card */}
       <div className="bg-white rounded-2xl border border-emerald-200/90 p-4 shadow-sm space-y-3">
         <div className="flex items-start justify-between gap-2">
