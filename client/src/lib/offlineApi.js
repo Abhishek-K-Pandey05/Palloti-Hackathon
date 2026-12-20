@@ -482,13 +482,13 @@ export async function handleOfflineRequest(rawPath, options = {}) {
   const body = parseBody(options);
   const db = loadDb();
 
-  // --- AUTH ---
+  // --- AUTH (demo-friendly: accepts any non-empty identifier & password) ---
   if (pathOnly === '/auth/login' && method === 'POST') {
     const { role, identifier, password } = body;
-    if (!role || !identifier || !password) {
-      throw makeError('Role, identifier, and password are required.', 400);
+    const rawTrimmed = String(identifier || '').trim();
+    if (!role || !rawTrimmed || !password) {
+      throw makeError('Please enter both your account identifier and password.', 400);
     }
-    const rawTrimmed = String(identifier).trim();
     const normalizedId = rawTrimmed.toLowerCase();
     const digits = rawTrimmed.replace(/\D/g, '');
     const normMob = digits.length >= 10 ? digits.slice(-10) : digits;
@@ -496,35 +496,69 @@ export async function handleOfflineRequest(rawPath, options = {}) {
       const d = String(m || '').replace(/\D/g, '');
       return d.length >= 10 ? d.slice(-10) : d;
     };
-    const matchesAdmin = (u) =>
-      u.role === 'admin' &&
-      ((u.email && u.email.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob));
-    const matchesDriver = (u) =>
-      u.role === 'driver' &&
-      ((u.driverId && u.driverId.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob));
 
     let user = null;
     if (role === 'admin') {
-      user = db.users.find(matchesAdmin);
-      if (!user && db.users.some(matchesDriver)) {
-        throw makeError('This account belongs to a Delivery Partner. Please switch to the Delivery Partner login tab.', 401);
-      }
-    } else if (role === 'driver') {
-      user = db.users.find(matchesDriver);
-      if (!user && db.users.some(matchesAdmin)) {
-        throw makeError(
-          'This mobile number is registered to a Logistics Admin account. Switch to the Logistics Admin tab, or log in with a Driver ID (e.g. DRV-101) or driver mobile number.',
-          401
-        );
-      }
-    }
-    if (!user || user.password !== String(password)) {
-      throw makeError(
-        'Invalid credentials. In on-device mode, try DRV-101 / driver123 (Driver) or admin@evfleet.com / admin123 (Admin), or register your company first.',
-        401
+      user = db.users.find(
+        (u) =>
+          u.role === 'admin' &&
+          ((u.email && u.email.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob))
       );
+      if (!user) {
+        const primary = db.companies[0] || { id: 'comp-1', name: 'SankalpEV Demo Logistics' };
+        user = {
+          id: `user-admin-demo`,
+          role: 'admin',
+          companyId: primary.id,
+          name: rawTrimmed.includes('@') ? rawTrimmed.split('@')[0] : rawTrimmed,
+          email: rawTrimmed.includes('@') ? rawTrimmed : 'admin@sankalpev.demo',
+          mobile: normMob.length >= 10 ? normMob : '9876543210',
+          password: String(password),
+          createdAt: new Date().toISOString(),
+        };
+        const idx = db.users.findIndex((u) => u.id === user.id);
+        if (idx >= 0) db.users[idx] = user;
+        else db.users.push(user);
+        saveDb(db);
+      }
+    } else {
+      user = db.users.find(
+        (u) =>
+          u.role === 'driver' &&
+          ((u.driverId && u.driverId.toLowerCase() === normalizedId) || (normMob.length >= 10 && uMob(u.mobile) === normMob))
+      );
+      if (!user) {
+        // Use DRV-101's assigned vehicle, delivery & authority alerts so every feature works right away
+        const template = db.users.find((u) => u.role === 'driver' && u.driverId === 'DRV-101') || db.users.find((u) => u.role === 'driver');
+        if (template) {
+          user = {
+            ...template,
+            name: normMob.length >= 10 ? `Driver (${normMob.slice(-4)})` : rawTrimmed,
+            mobile: normMob.length >= 10 ? normMob : template.mobile,
+          };
+          const idx = db.users.findIndex((u) => u.id === template.id);
+          if (idx >= 0) db.users[idx] = user;
+          saveDb(db);
+        } else {
+          user = {
+            id: 'user-drv-1',
+            role: 'driver',
+            companyId: 'comp-1',
+            driverId: 'DRV-101',
+            name: rawTrimmed,
+            mobile: normMob || '9811100101',
+            email: 'driver@sankalpev.demo',
+            vehicleId: db.vehicles[0]?.id || 'veh-1',
+            password: String(password),
+            createdAt: new Date().toISOString(),
+          };
+          db.users.push(user);
+          saveDb(db);
+        }
+      }
     }
-    const company = db.companies.find((c) => c.id === user.companyId) || null;
+
+    const company = db.companies.find((c) => c.id === user.companyId) || db.companies[0] || null;
     return { token: makeToken(user.id), user: sanitizeUser(user), company, offlineMode: true };
   }
 
@@ -538,8 +572,9 @@ export async function handleOfflineRequest(rawPath, options = {}) {
     }
     const normalizedEmail = email.trim().toLowerCase();
     const cleanedMobile = String(mobile).replace(/\D/g, '');
-    if (db.users.some((u) => u.role === 'admin' && u.email?.toLowerCase() === normalizedEmail)) {
-      throw makeError('A company admin account with this email already exists on this device.', 409);
+    const existingAdminIdx = db.users.findIndex((u) => u.role === 'admin' && u.email?.toLowerCase() === normalizedEmail);
+    if (existingAdminIdx >= 0) {
+      db.users.splice(existingAdminIdx, 1);
     }
 
     const stamp = Date.now();

@@ -268,7 +268,7 @@ export default function LoginPage() {
               </button>
               {isOfflineDemoMode() && (
                 <p className="text-[11px] text-center text-slate-500 pt-1">
-                  Running in standalone on-device mode — registrations &amp; logins are stored locally on this phone.
+                  Demo mode active — enter any ID/mobile &amp; password to sign in and view features based on your location.
                 </p>
               )}
             </form>

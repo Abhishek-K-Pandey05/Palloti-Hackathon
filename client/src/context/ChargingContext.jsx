@@ -11,9 +11,20 @@ import {
   fetchEVStations,
   enrichStationsWithTariffs,
   getPriceComparisonSummary,
+  calculateDistance,
 } from '../evTariffApi';
 
 const ChargingContext = createContext(null);
+
+function bboxFromCoords(coords, delta = 0.14) {
+  if (!coords) return undefined;
+  return {
+    south: Number((coords.lat - delta).toFixed(4)),
+    west: Number((coords.lng - delta).toFixed(4)),
+    north: Number((coords.lat + delta).toFixed(4)),
+    east: Number((coords.lng + delta).toFixed(4)),
+  };
+}
 
 export function ChargingProvider({ children }) {
   const [rawStations, setRawStations] = useState([]);
@@ -27,6 +38,7 @@ export function ChargingProvider({ children }) {
   const [locationStatus, setLocationStatus] = useState('idle'); // idle | granted | denied | unavailable
 
   const abortRef = useRef(null);
+  const lastBboxCenterRef = useRef(null);
 
   const requestLocation = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -44,11 +56,14 @@ export function ChargingProvider({ children }) {
       () => {
         setLocationStatus('denied');
       },
-      { timeout: 6000, maximumAge: 120000 }
+      { timeout: 7000, maximumAge: 60000, enableHighAccuracy: false }
     );
   }, []);
 
-  const loadStations = useCallback(async ({ force = false, bbox } = {}) => {
+  const loadStations = useCallback(async ({ force = false, bbox, originOverride } = {}) => {
+    const activeOrigin = originOverride || driverLocation;
+    const effectiveBbox = bbox || bboxFromCoords(activeOrigin);
+
     if (hasFetched && !force && !error) return;
     if (abortRef.current) {
       abortRef.current.abort();
@@ -60,13 +75,16 @@ export function ChargingProvider({ children }) {
     setError('');
     try {
       const elements = await fetchEVStations({
-        ...(bbox || {}),
+        ...(effectiveBbox || {}),
         signal: controller.signal,
       });
       setRawStations(elements);
       setHasFetched(true);
       setLastFetchedAt(new Date());
       setTariffHour(new Date().getHours());
+      if (activeOrigin) {
+        lastBboxCenterRef.current = activeOrigin;
+      }
     } catch (err) {
       if (err.name === 'AbortError') return;
       setError(err.message || 'Unable to fetch charging stations.');
@@ -77,7 +95,18 @@ export function ChargingProvider({ children }) {
       }
       setLoading(false);
     }
-  }, [hasFetched, error]);
+  }, [hasFetched, error, driverLocation]);
+
+  // When user's live GPS location arrives (and is > 5 km from last fetched area),
+  // automatically re-query OpenStreetMap stations around the user's real location.
+  useEffect(() => {
+    if (!driverLocation) return;
+    const prev = lastBboxCenterRef.current;
+    const movedFar = !prev || calculateDistance(prev.lat, prev.lng, driverLocation.lat, driverLocation.lng) > 5;
+    if (movedFar) {
+      loadStations({ force: true, originOverride: driverLocation });
+    }
+  }, [driverLocation, loadStations]);
 
   // Refresh local tariff hour automatically every minute so Peak/Normal/Off-Peak flips cleanly
   useEffect(() => {

@@ -11,52 +11,90 @@ function normalizeMobile(val) {
   return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
-// POST /api/auth/login
+// POST /api/auth/login (demo-friendly: accepts any non-empty identifier & password)
 router.post('/login', (req, res) => {
   const { role, identifier, password } = req.body || {};
-  if (!role || !identifier || !password) {
-    return res.status(400).json({ error: 'Role, identifier, and password are required.' });
+  const rawId = String(identifier || '').trim();
+  if (!role || !rawId || !password) {
+    return res.status(400).json({ error: 'Please enter both your account identifier and password.' });
+  }
+  if (role !== 'admin' && role !== 'driver') {
+    return res.status(400).json({ error: 'Invalid login role.' });
   }
 
-  const rawId = String(identifier).trim();
   const normalizedId = rawId.toLowerCase();
   const normalizedMob = normalizeMobile(rawId);
   const db = getDb();
 
-  const matchesAdmin = (u) =>
-    u.role === 'admin' &&
-    ((u.email && u.email.toLowerCase() === normalizedId) ||
-      (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob));
-
-  const matchesDriver = (u) =>
-    u.role === 'driver' &&
-    ((u.driverId && u.driverId.toLowerCase() === normalizedId) ||
-      (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob));
-
   let user = null;
   if (role === 'admin') {
-    user = db.users.find(matchesAdmin);
-    if (!user && db.users.some(matchesDriver)) {
-      return res.status(401).json({
-        error: 'This account belongs to a Delivery Partner. Please switch to the Delivery Partner login tab.',
-      });
-    }
-  } else if (role === 'driver') {
-    user = db.users.find(matchesDriver);
-    if (!user && db.users.some(matchesAdmin)) {
-      return res.status(401).json({
-        error: 'This mobile number is registered to a Logistics Admin account. Switch to the Logistics Admin tab, or log in with a Driver ID (e.g. DRV-101) or driver mobile number.',
-      });
-    }
+    user = db.users.find(
+      (u) =>
+        u.role === 'admin' &&
+        ((u.email && u.email.toLowerCase() === normalizedId) ||
+          (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob))
+    );
   } else {
-    return res.status(400).json({ error: 'Invalid login role.' });
+    user = db.users.find(
+      (u) =>
+        u.role === 'driver' &&
+        ((u.driverId && u.driverId.toLowerCase() === normalizedId) ||
+          (normalizedMob.length >= 10 && normalizeMobile(u.mobile) === normalizedMob))
+    );
   }
 
-  if (!user || !bcrypt.compareSync(String(password), user.passwordHash)) {
-    return res.status(401).json({ error: 'Invalid credentials. Please verify your details and try again.' });
+  // If no exact match exists, fall back to a demo session linked to the user's input
+  // so anyone can immediately explore the app without credential blockers.
+  if (!user) {
+    const primaryCompany = db.companies[0] || {
+      id: 'comp-1',
+      name: 'SankalpEV Demo Logistics',
+    };
+
+    if (role === 'admin') {
+      const existingAdmin = db.users.find((u) => u.role === 'admin');
+      user = {
+        ...(existingAdmin || {}),
+        id: `demo-admin-${Date.now()}`,
+        role: 'admin',
+        companyId: primaryCompany.id,
+        name: rawId.includes('@') ? rawId.split('@')[0] : rawId,
+        email: rawId.includes('@') ? rawId : 'admin@sankalpev.demo',
+        mobile: normalizedMob.length >= 10 ? normalizedMob : '9876543210',
+        passwordHash: existingAdmin?.passwordHash || bcrypt.hashSync(String(password), 10),
+        createdAt: new Date().toISOString(),
+      };
+    } else {
+      const templateDriver = db.users.find((u) => u.role === 'driver' && u.driverId === 'DRV-101')
+        || db.users.find((u) => u.role === 'driver');
+      const templateVehicle = db.vehicles.find((v) => v.id === templateDriver?.vehicleId) || db.vehicles[0];
+      user = {
+        id: templateDriver?.id || `user-drv-demo`,
+        role: 'driver',
+        companyId: templateDriver?.companyId || primaryCompany.id,
+        driverId: templateDriver?.driverId || 'DRV-101',
+        name: normalizedMob.length >= 10 ? `Driver (${normalizedMob.slice(-4)})` : rawId,
+        mobile: normalizedMob.length >= 10 ? normalizedMob : (templateDriver?.mobile || '9811100101'),
+        email: templateDriver?.email || 'driver@sankalpev.demo',
+        vehicleId: templateVehicle?.id || 'veh-1',
+        passwordHash: templateDriver?.passwordHash || bcrypt.hashSync(String(password), 10),
+        createdAt: new Date().toISOString(),
+      };
+      // Note: use templateDriver.id in db.users so /auth/me resolves cleanly across reloads
+      if (!db.users.find((u) => u.id === user.id)) {
+        db.users.push(user);
+        saveStore();
+      }
+    }
+
+    // Persist demo admin if not in db.users so /auth/me succeeds across refreshes
+    if (!db.users.find((u) => u.id === user.id)) {
+      db.users.push(user);
+      saveStore();
+    }
   }
 
-  const company = db.companies.find((c) => c.id === user.companyId) || null;
+  const company = db.companies.find((c) => c.id === user.companyId) || db.companies[0] || null;
   const token = signToken(user);
 
   res.json({

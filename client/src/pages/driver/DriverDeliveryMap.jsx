@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
-import { Navigation, PackageCheck, CheckCircle2, Play, Clock, MapPin, Zap, Bell } from 'lucide-react';
+import { Navigation, PackageCheck, CheckCircle2, Play, Clock, MapPin, Zap, Bell, LocateFixed } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { useCharging } from '../../context/ChargingContext';
+import { calculateDistance } from '../../evTariffApi';
 import { createPinIcon, createVehicleIcon, NAGPUR_CENTER } from '../../lib/mapIcons';
 import { StatusBadge } from '../../components/UI';
 
@@ -15,6 +17,7 @@ function FitRoute({ points }) {
 }
 
 export default function DriverDeliveryMap() {
+  const { driverLocation, locationStatus, requestLocation } = useCharging();
   const [data, setData] = useState(null);
   const [navActive, setNavActive] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -23,7 +26,8 @@ export default function DriverDeliveryMap() {
   const load = () => apiRequest('/driver/dashboard').then(setData);
   useEffect(() => {
     load();
-  }, []);
+    requestLocation();
+  }, [requestLocation]);
 
   const updateStatus = async (status, label) => {
     const del = data?.activeDelivery;
@@ -49,7 +53,9 @@ export default function DriverDeliveryMap() {
   const { vehicle, activeDelivery } = data;
 
   if (!activeDelivery) {
-    const vehPos = vehicle?.currentLocation || { lat: NAGPUR_CENTER[0], lng: NAGPUR_CENTER[1], name: 'Sitabuldi Hub' };
+    const vehPos = driverLocation
+      ? { lat: driverLocation.lat, lng: driverLocation.lng, name: 'Your GPS Location' }
+      : vehicle?.currentLocation || { lat: NAGPUR_CENTER[0], lng: NAGPUR_CENTER[1], name: 'Sitabuldi Hub' };
     return (
       <div className="space-y-4">
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm h-[300px]">
@@ -93,9 +99,25 @@ export default function DriverDeliveryMap() {
     );
   }
 
-  const pickup = activeDelivery.pickupCoords || { lat: NAGPUR_CENTER[0], lng: NAGPUR_CENTER[1] };
-  const drop = activeDelivery.dropCoords || { lat: NAGPUR_CENTER[0] - 0.05, lng: NAGPUR_CENTER[1] - 0.03 };
-  const vehLoc = vehicle?.currentLocation || pickup;
+  const defaultPickup = activeDelivery.pickupCoords || { lat: NAGPUR_CENTER[0], lng: NAGPUR_CENTER[1] };
+  const defaultDrop = activeDelivery.dropCoords || { lat: NAGPUR_CENTER[0] - 0.05, lng: NAGPUR_CENTER[1] - 0.03 };
+  const defaultVeh = vehicle?.currentLocation || defaultPickup;
+
+  // If the user's real GPS location is > 25 km away from Nagpur demo coords,
+  // re-anchor the simulated delivery route around the user's actual location.
+  const farFromDemo =
+    driverLocation &&
+    calculateDistance(driverLocation.lat, driverLocation.lng, defaultPickup.lat, defaultPickup.lng) > 25;
+
+  const vehLoc = driverLocation
+    ? { lat: driverLocation.lat, lng: driverLocation.lng, name: 'Your GPS Location' }
+    : defaultVeh;
+  const pickup = farFromDemo
+    ? { lat: driverLocation.lat + 0.012, lng: driverLocation.lng + 0.01 }
+    : defaultPickup;
+  const drop = farFromDemo
+    ? { lat: driverLocation.lat + 0.032, lng: driverLocation.lng - 0.018 }
+    : defaultDrop;
 
   const routeLine = [
     [vehLoc.lat, vehLoc.lng],
@@ -113,6 +135,16 @@ export default function DriverDeliveryMap() {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 font-medium">
+          <LocateFixed className={`h-3 w-3 ${locationStatus === 'granted' ? 'text-emerald-600' : 'text-slate-400'}`} />
+          {locationStatus === 'granted'
+            ? farFromDemo
+              ? 'Route adapted to your GPS location (simulated stops)'
+              : 'Using your live GPS location'
+            : 'Default Nagpur area — allow GPS for your location'}
+        </span>
+      </div>
       {toast && (
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
