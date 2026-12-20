@@ -40,6 +40,7 @@ function RecenterController({ target, trigger }) {
 export default function DriverDashboard() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const [modalStation, setModalStation] = useState(null);
   const [mapMaximized, setMapMaximized] = useState(false);
   const [recenterTick, setRecenterTick] = useState(0);
@@ -55,11 +56,19 @@ export default function DriverDashboard() {
     refreshStations,
   } = useCharging();
 
+  const loadDashboard = () => {
+    setLoadError('');
+    apiRequest('/driver/dashboard')
+      .then(setData)
+      .catch((err) => setLoadError(err.message || 'Unable to load dashboard.'));
+  };
+
   useEffect(() => {
-    apiRequest('/driver/dashboard').then(setData);
+    loadDashboard();
     loadStations();
     requestLocation();
-  }, [loadStations, requestLocation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const vehicle = data?.vehicle || null;
 
@@ -86,6 +95,21 @@ export default function DriverDashboard() {
     () => getPriceComparisonSummary(enrichedStations),
     [enrichedStations]
   );
+
+  if (loadError && !data) {
+    return (
+      <div className="bg-white rounded-2xl border border-red-200 p-6 text-center space-y-3 shadow-sm">
+        <p className="text-sm font-semibold text-red-700">{loadError}</p>
+        <button
+          type="button"
+          onClick={loadDashboard}
+          className="px-4 py-2 rounded-xl bg-electric-500 text-white text-xs font-semibold"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (!data) {
     return (

@@ -9,15 +9,26 @@ export default function DriverProfilePage() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    apiRequest('/driver/profile').then(setProfile);
+    apiRequest('/driver/profile')
+      .then(setProfile)
+      .catch((err) => setError(err.message || 'Unable to load profile.'));
   }, []);
 
   const handleLogout = () => {
     logout();
     navigate('/', { replace: true });
   };
+
+  if (error && !profile) {
+    return (
+      <div className="bg-white rounded-2xl border border-red-200 p-6 text-center text-sm text-red-700">
+        {error}
+      </div>
+    );
+  }
 
   if (!profile) {
     return <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />;

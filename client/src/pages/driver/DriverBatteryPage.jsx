@@ -6,10 +6,21 @@ import { StatusBadge } from '../../components/UI';
 
 export default function DriverBatteryPage() {
   const [vehicle, setVehicle] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    apiRequest('/driver/dashboard').then((res) => setVehicle(res.vehicle));
+    apiRequest('/driver/dashboard')
+      .then((res) => setVehicle(res.vehicle || null))
+      .catch((err) => setError(err.message || 'Unable to load battery info.'));
   }, []);
+
+  if (error && !vehicle) {
+    return (
+      <div className="bg-white rounded-2xl border border-red-200 p-6 text-center text-sm text-red-700">
+        {error}
+      </div>
+    );
+  }
 
   if (!vehicle) {
     return <div className="h-64 bg-white rounded-2xl border border-slate-200 animate-pulse" />;

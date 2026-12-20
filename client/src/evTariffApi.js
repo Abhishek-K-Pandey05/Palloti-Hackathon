@@ -7,9 +7,10 @@ export async function fetchEVStations({
   north = 21.25,
   east = 79.2,
   signal,
+  timeoutMs = 7000,
 } = {}) {
   const query = `
-    [out:json][timeout:25];
+    [out:json][timeout:10];
     (
       node["amenity"="charging_station"]
       (${south},${west},${north},${east});
@@ -19,7 +20,37 @@ export async function fetchEVStations({
 
   const url = `${OVERPASS_URL}?data=${encodeURIComponent(query)}`;
 
-  const response = await fetch(url, { signal });
+  // Combine caller AbortSignal with a 7-second timeout so the UI never buffers indefinitely
+  const timeoutController = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    timeoutController.abort();
+  }, timeoutMs);
+
+  const onParentAbort = () => timeoutController.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timer);
+      const abortErr = new Error('Request aborted');
+      abortErr.name = 'AbortError';
+      throw abortErr;
+    }
+    signal.addEventListener('abort', onParentAbort, { once: true });
+  }
+
+  let response;
+  try {
+    response = await fetch(url, { signal: timeoutController.signal });
+  } catch (err) {
+    if (timedOut) {
+      throw new Error('Charging station service timed out. Showing fallback data.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', onParentAbort);
+  }
 
   if (!response.ok) {
     throw new Error('Unable to fetch charging stations.');

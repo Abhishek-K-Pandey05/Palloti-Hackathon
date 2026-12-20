@@ -19,15 +19,22 @@ function FitRoute({ points }) {
 export default function DriverDeliveryMap() {
   const { driverLocation, locationStatus, requestLocation } = useCharging();
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const [navActive, setNavActive] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [toast, setToast] = useState('');
 
-  const load = () => apiRequest('/driver/dashboard').then(setData);
+  const load = () => {
+    setLoadError('');
+    return apiRequest('/driver/dashboard')
+      .then(setData)
+      .catch((err) => setLoadError(err.message || 'Unable to load delivery map.'));
+  };
   useEffect(() => {
     load();
     requestLocation();
-  }, [requestLocation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const updateStatus = async (status, label) => {
     const del = data?.activeDelivery;
@@ -45,6 +52,21 @@ export default function DriverDeliveryMap() {
       setUpdating(false);
     }
   };
+
+  if (loadError && !data) {
+    return (
+      <div className="bg-white rounded-2xl border border-red-200 p-6 text-center space-y-3 shadow-sm">
+        <p className="text-sm font-semibold text-red-700">{loadError}</p>
+        <button
+          type="button"
+          onClick={load}
+          className="px-4 py-2 rounded-xl bg-electric-500 text-white text-xs font-semibold"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (!data) {
     return <div className="h-80 bg-white rounded-2xl border border-slate-200 animate-pulse" />;

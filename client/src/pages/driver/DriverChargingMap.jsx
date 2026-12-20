@@ -79,7 +79,8 @@ export default function DriverChargingMap() {
     apiRequest('/charging-stations')
       .then((res) => setDemoStations(res.stations || []))
       .catch(() => {});
-  }, [loadStations, requestLocation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const origin = useMemo(() => {
     if (driverLocation) return driverLocation;

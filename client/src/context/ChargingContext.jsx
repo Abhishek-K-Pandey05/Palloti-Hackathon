@@ -37,72 +37,94 @@ export function ChargingProvider({ children }) {
   const [driverLocation, setDriverLocation] = useState(null);
   const [locationStatus, setLocationStatus] = useState('idle'); // idle | granted | denied | unavailable
 
+  // Refs keep callbacks permanently stable so consumer useEffects never loop
   const abortRef = useRef(null);
+  const hasFetchedRef = useRef(false);
+  const loadingRef = useRef(false);
+  const errorRef = useRef('');
+  const driverLocationRef = useRef(null);
   const lastBboxCenterRef = useRef(null);
+  const locationRequestedRef = useRef(false);
 
-  const requestLocation = useCallback(() => {
+  const requestLocation = useCallback(({ force = false } = {}) => {
+    if (locationRequestedRef.current && !force) return;
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setLocationStatus('unavailable');
       return;
     }
+    locationRequestedRef.current = true;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setDriverLocation({
+        const next = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-        });
+        };
+        driverLocationRef.current = next;
+        setDriverLocation(next);
         setLocationStatus('granted');
       },
       () => {
         setLocationStatus('denied');
       },
-      { timeout: 7000, maximumAge: 60000, enableHighAccuracy: false }
+      { timeout: 6000, maximumAge: 120000, enableHighAccuracy: false }
     );
   }, []);
 
   const loadStations = useCallback(async ({ force = false, bbox, originOverride } = {}) => {
-    const activeOrigin = originOverride || driverLocation;
+    // Prevent duplicate concurrent calls or infinite retries after failure
+    if (!force && (hasFetchedRef.current || loadingRef.current)) return;
+
+    const activeOrigin = originOverride || driverLocationRef.current;
     const effectiveBbox = bbox || bboxFromCoords(activeOrigin);
 
-    if (hasFetched && !force && !error) return;
     if (abortRef.current) {
       abortRef.current.abort();
     }
     const controller = new AbortController();
     abortRef.current = controller;
 
+    // Record bbox center BEFORE fetching so a failed/rate-limited call never loops
+    if (activeOrigin) {
+      lastBboxCenterRef.current = activeOrigin;
+    }
+    loadingRef.current = true;
     setLoading(true);
     setError('');
+    errorRef.current = '';
+
     try {
       const elements = await fetchEVStations({
         ...(effectiveBbox || {}),
         signal: controller.signal,
       });
       setRawStations(elements);
+      hasFetchedRef.current = true;
       setHasFetched(true);
       setLastFetchedAt(new Date());
       setTariffHour(new Date().getHours());
-      if (activeOrigin) {
-        lastBboxCenterRef.current = activeOrigin;
-      }
     } catch (err) {
       if (err.name === 'AbortError') return;
-      setError(err.message || 'Unable to fetch charging stations.');
+      const msg = err.message || 'Unable to fetch charging stations.';
+      errorRef.current = msg;
+      setError(msg);
+      hasFetchedRef.current = true;
       setHasFetched(true);
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
+        loadingRef.current = false;
+        setLoading(false);
       }
-      setLoading(false);
     }
-  }, [hasFetched, error, driverLocation]);
+  }, []);
 
-  // When user's live GPS location arrives (and is > 5 km from last fetched area),
-  // automatically re-query OpenStreetMap stations around the user's real location.
+  // Re-fetch ONCE when user's live GPS location arrives and is > 5 km from last queried area
   useEffect(() => {
     if (!driverLocation) return;
     const prev = lastBboxCenterRef.current;
-    const movedFar = !prev || calculateDistance(prev.lat, prev.lng, driverLocation.lat, driverLocation.lng) > 5;
+    const movedFar =
+      !prev ||
+      calculateDistance(prev.lat, prev.lng, driverLocation.lat, driverLocation.lng) > 5;
     if (movedFar) {
       loadStations({ force: true, originOverride: driverLocation });
     }
@@ -118,6 +140,14 @@ export function ChargingProvider({ children }) {
       clearInterval(id);
       if (abortRef.current) abortRef.current.abort();
     };
+  }, []);
+
+  const refreshStations = useCallback(() => {
+    return loadStations({ force: true });
+  }, [loadStations]);
+
+  const refreshTariffs = useCallback(() => {
+    setTariffHour(new Date().getHours());
   }, []);
 
   const stations = useMemo(
@@ -148,8 +178,8 @@ export function ChargingProvider({ children }) {
       locationStatus,
       requestLocation,
       loadStations,
-      refreshStations: () => loadStations({ force: true }),
-      refreshTariffs: () => setTariffHour(new Date().getHours()),
+      refreshStations,
+      refreshTariffs,
     }),
     [
       rawStations,
@@ -165,6 +195,8 @@ export function ChargingProvider({ children }) {
       locationStatus,
       requestLocation,
       loadStations,
+      refreshStations,
+      refreshTariffs,
     ]
   );
 
