@@ -13,9 +13,15 @@ import {
   Users,
   Leaf,
   Layers,
+  Download,
+  ExternalLink,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import FeaturesZigzag from '../components/FeaturesZigzag';
+import DriverAppPreview from '../components/DriverAppPreview';
+
+const APK_DOWNLOAD_URL =
+  'https://github.com/Abhishek-K-Pandey05/Palloti-Hackathon/raw/main/downloads/SankalpEV-Driver.apk';
 
 const FOOTER_MODALS = {
   about: {
@@ -39,49 +45,6 @@ const FOOTER_MODALS = {
     body: 'Fleet operators remain responsible for verifying vehicle roadworthiness, local traffic laws, and physical charger compatibility. Route energy estimates and simulated demo metrics are provided for operational planning assistance.',
   },
 };
-
-function QrPlaceholder() {
-  // Clean crisp deterministic SVG QR-style pattern
-  const pattern = [
-    1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,
-    1,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,1,
-    1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,
-    1,0,1,1,1,0,1,0,0,0,1,0,1,0,1,1,1,0,1,
-    1,0,1,1,1,0,1,0,1,0,0,0,1,0,1,1,1,0,1,
-    1,0,0,0,0,0,1,0,0,1,1,0,1,0,0,0,0,0,1,
-    1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,
-    0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,
-    1,1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,
-    0,1,1,0,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1,
-    1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1,
-    0,0,0,0,0,0,0,0,1,0,1,0,1,0,0,1,1,0,0,
-    1,1,1,1,1,1,1,0,0,1,0,1,1,1,0,1,0,1,0,
-    1,0,0,0,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1,
-    1,0,1,1,1,0,1,0,1,1,0,1,1,0,1,1,1,1,0,
-    1,0,1,1,1,0,1,0,0,0,1,0,0,1,0,0,1,0,1,
-    1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1,1,
-    1,0,0,0,0,0,1,0,0,1,0,1,0,1,0,0,1,0,0,
-    1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,1,0,1,1,
-  ];
-  const size = 19;
-  return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="w-28 h-28 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
-      {pattern.map((cell, idx) =>
-        cell ? (
-          <rect
-            key={idx}
-            x={idx % size}
-            y={Math.floor(idx / size)}
-            width="1"
-            height="1"
-            fill="#0F172A"
-            rx="0.15"
-          />
-        ) : null
-      )}
-    </svg>
-  );
-}
 
 export default function HomePage() {
   const [activeModal, setActiveModal] = useState(null);
@@ -208,125 +171,70 @@ export default function HomePage() {
                 updates — accessible on any Android or iOS device.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                {/* Google Play */}
-                <Link
-                  to="/login?role=driver"
-                  className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-electric-500 text-white hover:bg-electric-600 transition-colors shadow-sm"
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                {/* Real Direct Android APK Download */}
+                <a
+                  href={APK_DOWNLOAD_URL}
+                  download="SankalpEV-Driver.apk"
+                  className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-electric-500 text-white hover:bg-electric-600 transition-colors shadow-sm"
                 >
-                  <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M3.609 1.814 13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" />
-                  </svg>
+                  <Download className="h-5 w-5 shrink-0" />
                   <div className="text-left leading-tight">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-300 font-medium">Get it on</p>
-                    <p className="text-sm font-semibold">Google Play</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-300 font-medium">
+                      Android APK · v1.4 (5.86 MB)
+                    </p>
+                    <p className="text-sm font-semibold">Download Driver App</p>
                   </div>
-                </Link>
+                </a>
 
-                {/* Apple App Store */}
+                {/* Web Driver App Shortcut */}
                 <Link
                   to="/login?role=driver"
-                  className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-navy-900 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-navy-900 transition-colors shadow-sm text-sm font-semibold"
                 >
-                  <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.66-.81 1.11-1.93.99-3.05-.96.04-2.12.64-2.81 1.45-.61.71-1.15 1.86-1.01 2.96 1.07.08 2.16-.54 2.83-1.36" />
-                  </svg>
-                  <div className="text-left leading-tight">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-500 font-medium">Download on the</p>
-                    <p className="text-sm font-semibold">App Store</p>
-                  </div>
+                  <ExternalLink className="h-4 w-4 text-electric-500" />
+                  Open Web App
                 </Link>
               </div>
 
-              <div className="mt-8 flex items-center gap-4">
-                <QrPlaceholder />
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <a
+                  href={APK_DOWNLOAD_URL}
+                  download="SankalpEV-Driver.apk"
+                  className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm shrink-0 hover:border-electric-300 transition-colors"
+                  title="Scan or click to download SankalpEV Driver APK"
+                >
+                  <img
+                    src="/sankalpev-apk-qr.png"
+                    alt="QR code to download SankalpEV Driver Android APK"
+                    className="h-28 w-28 sm:h-32 sm:w-32 rounded-lg block"
+                  />
+                </a>
                 <div className="text-sm text-slate-600">
-                  <p className="font-semibold text-navy-900">Scan to install Driver App</p>
-                  <p className="text-xs text-slate-500 mt-1 max-w-[220px]">
-                    QR placeholder for mobile app distribution. Or launch the responsive web driver
-                    app directly via Login.
+                  <p className="font-semibold text-navy-900">Scan to download APK</p>
+                  <p className="text-xs text-slate-500 mt-1 max-w-[240px] leading-relaxed">
+                    Point your Android phone camera at this QR code to download{' '}
+                    <span className="font-medium text-navy-900">SankalpEV-Driver.apk</span>{' '}
+                    directly.
                   </p>
+                  <a
+                    href="/sankalpev-apk-qr.png"
+                    download="SankalpEV-Driver-QR.png"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-electric-500 hover:underline"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Save QR Code
+                  </a>
                 </div>
               </div>
             </div>
 
-            {/* Light Mobile App Mockup */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="w-[270px] rounded-[2.5rem] bg-white p-3 border-[6px] border-slate-200 shadow-xl">
-                <div className="bg-slate-50 rounded-[1.85rem] overflow-hidden text-navy-900 border border-slate-200/70">
-                  <div className="bg-gradient-to-br from-electric-50 to-sky-50 text-navy-900 px-4 pt-4 pb-5 border-b border-slate-200/70">
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 mb-3">
-                      <span>9:41</span>
-                      <span className="h-1 w-12 rounded-full bg-slate-300" />
-                      <span>5G</span>
-                    </div>
-                    <p className="text-xs text-slate-500">Good afternoon,</p>
-                    <p className="text-sm font-semibold text-navy-900">Rohan Deshmukh</p>
-                    <div className="mt-3 flex items-center justify-between bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-sm">
-                      <div>
-                        <p className="text-[10px] text-slate-500">MH-31-EV-1024</p>
-                        <p className="text-xs font-semibold text-electric-600">On Delivery</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-bold text-navy-900">84%</p>
-                        <p className="text-[10px] text-slate-500">176 km range</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5 space-y-2.5">
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="bg-white rounded-xl p-2 border border-slate-200">
-                        <p className="text-sm font-bold text-navy-900">4</p>
-                        <p className="text-[10px] text-slate-500">Today</p>
-                      </div>
-                      <div className="bg-white rounded-xl p-2 border border-slate-200">
-                        <p className="text-sm font-bold text-electric-600">2</p>
-                        <p className="text-[10px] text-slate-500">Done</p>
-                      </div>
-                      <div className="bg-white rounded-xl p-2 border border-slate-200">
-                        <p className="text-sm font-bold text-skyaccent-600">2</p>
-                        <p className="text-[10px] text-slate-500">Pending</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-white rounded-xl p-3 border border-slate-200">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold text-skyaccent-600 uppercase">Active Route</span>
-                        <span className="text-[10px] font-medium text-slate-500">ETA 22 min</span>
-                      </div>
-                      <p className="mt-1 text-xs font-semibold text-navy-900">Sitabuldi Hub → MIHAN SEZ</p>
-                      <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                        <div className="h-1.5 bg-electric-500 w-3/5 rounded-full" />
-                      </div>
-                      <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                        <span className="text-[10px] text-center py-1.5 rounded-lg bg-skyaccent-500 text-white font-medium">
-                          Navigate
-                        </span>
-                        <span className="text-[10px] text-center py-1.5 rounded-lg bg-electric-500 text-white font-medium">
-                          Complete
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="bg-electric-50 border border-electric-100 rounded-xl p-2.5 flex items-center justify-between">
-                      <div>
-                        <p className="text-[10px] font-semibold text-electric-500">Nearest Fast Charger</p>
-                        <p className="text-[10px] text-slate-600">Wardha Rd Hub · 120 kW</p>
-                      </div>
-                      <Zap className="h-4 w-4 text-electric-500" />
-                    </div>
-                  </div>
-
-                  <div className="bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around text-[9px] font-medium text-slate-500">
-                    <span className="text-electric-600">Home</span>
-                    <span>Map</span>
-                    <span>Charge</span>
-                    <span>Battery</span>
-                    <span>Profile</span>
-                  </div>
-                </div>
-              </div>
+            {/* Interactive Actual SankalpEV Driver App UI */}
+            <div className="lg:col-span-5 flex flex-col items-center">
+              <DriverAppPreview />
+              <p className="mt-3 text-[11px] font-medium text-slate-500">
+                Interactive preview — tap tabs inside the phone to explore the Driver App
+              </p>
             </div>
           </div>
         </div>
