@@ -216,6 +216,10 @@ export default function RegisterCompanyPage() {
         body: JSON.stringify(payload),
       });
 
+      if (!data?.token || !data?.user) {
+        throw new Error('Registration did not receive a valid server response. Please try again.');
+      }
+
       localStorage.removeItem(DRAFT_KEY);
       applySession(data, true);
       setConfirmation(data);

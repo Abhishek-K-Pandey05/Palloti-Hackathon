@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Shield, Truck, Eye, EyeOff, ArrowLeft, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/api';
+import { apiRequest, isOfflineDemoMode } from '../lib/api';
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -266,6 +266,11 @@ export default function LoginPage() {
                     ? 'Login as Logistics Admin'
                     : 'Login as Delivery Partner'}
               </button>
+              {isOfflineDemoMode() && (
+                <p className="text-[11px] text-center text-slate-500 pt-1">
+                  Running in standalone on-device mode — registrations &amp; logins are stored locally on this phone.
+                </p>
+              )}
             </form>
           </div>
         </div>

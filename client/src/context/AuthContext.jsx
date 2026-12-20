@@ -42,13 +42,20 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ role, identifier, password }),
     });
+    if (!data?.token || !data?.user) {
+      throw new Error('Unable to sign in: invalid response from server.');
+    }
     setStoredToken(data.token, remember);
     setUser(data.user);
     setCompany(data.company);
     return data;
   };
 
-  const applySession = ({ token, user: nextUser, company: nextCompany }, remember = true) => {
+  const applySession = (session, remember = true) => {
+    if (!session?.token || !session?.user) {
+      throw new Error('Unable to start session: invalid response from server.');
+    }
+    const { token, user: nextUser, company: nextCompany } = session;
     setStoredToken(token, remember);
     setUser(nextUser);
     setCompany(nextCompany || null);
